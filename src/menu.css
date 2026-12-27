@@ -1,0 +1,485 @@
+/* Shared food tags */
+.tag-filter,
+.tag-pills,
+.food-tags,
+.chosen-items,
+.soon-items {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tag-filter {
+  margin: -4px 0 19px;
+  gap: 7px;
+  color: #687b74;
+}
+.tag-filter > svg {
+  margin-right: 3px;
+}
+.tag-filter button,
+.tag-pills button,
+.chosen-items button,
+.soon-items button {
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 18px;
+  padding: 6px 12px;
+  color: #536b62;
+  line-height: 1.25;
+  background: #ebf0ed;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.tag-filter button:hover,
+.tag-pills button:hover {
+  background: #d7eae3;
+}
+.tag-filter button[aria-pressed='true'],
+.tag-pills button[aria-pressed='true'] {
+  color: #096e50;
+  background: #d6f1e5;
+  box-shadow: inset 0 0 0 1px #97d8c2;
+}
+.grid article {
+  display: flex;
+  flex-direction: column;
+}
+.food-tags {
+  gap: 5px 10px;
+  margin: 10px 0 0;
+  flex: 1;
+}
+.food-tags button {
+  font-weight: 550;
+  color: #467a68;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-height: 22px;
+}
+.food-tags button:hover {
+  text-decoration: underline;
+}
+.grid article .food-tags + .amount {
+  margin-top: 10px;
+}
+.tag-editor {
+  min-width: 0;
+}
+.tag-editor small,
+.meal-note small {
+  font-weight: 480;
+  color: #71837c;
+  margin-left: 4px;
+  font-size: 13px;
+}
+.tag-pills {
+  margin: 9px 0;
+}
+.tag-pills button {
+  padding: 7px 11px;
+}
+.new-tag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.new-tag input {
+  margin: 0;
+  min-height: 41px;
+  font-size: 15px;
+}
+.new-tag button.secondary {
+  height: 41px;
+  padding: 0 13px;
+  font-size: 14px;
+}
+/* Menu request builder */
+.planner-heading,
+.ingredient-heading,
+.preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.planner-heading {
+  margin: 6px 0 24px;
+}
+.planner-heading p,
+.recipe-hint,
+.copy-result {
+  color: #61746c;
+  line-height: 1.55;
+  word-break: keep-all;
+  font-size: 15px;
+  margin-top: 9px;
+}
+.planner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.planner-box {
+  background: white;
+  border: 1px solid #e0e9e5;
+  border-radius: 21px;
+  padding: 26px;
+  min-width: 0;
+  box-shadow: 0 3px 10px #26433505;
+}
+.planner-box h2 {
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -0.04em;
+  color: #1c3d33;
+}
+.ingredient-heading h2 span {
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  margin-left: 5px;
+  font-size: 14px;
+  color: var(--green);
+}
+.ingredient-heading button,
+.preview-heading button {
+  font-size: 14px;
+  color: #517066;
+  font-weight: 570;
+  gap: 5px;
+  min-height: 30px;
+}
+.chosen-items {
+  margin: 12px 0 16px;
+}
+.chosen-items button {
+  min-height: 34px;
+  background: var(--green);
+  color: white;
+}
+.ingredients .tag-filter {
+  margin: 14px 0 17px;
+}
+.ingredient-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: auto;
+  gap: 9px;
+  padding: 3px;
+  margin: -3px;
+}
+.ingredient-grid button,
+.meal-options button,
+.provider-choices button {
+  border-radius: 13px;
+  border: 1px solid #dae5df;
+  background: #fff;
+  color: #2b433b;
+  font-weight: 600;
+}
+.ingredient-grid button {
+  gap: 9px;
+  text-align: left;
+  padding: 11px;
+  min-height: 68px;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.ingredient-grid button > .lucide {
+  margin-left: auto;
+}
+.ingredient-grid span.food {
+  height: 39px;
+  width: 39px;
+  font-size: 26px;
+}
+.ingredient-grid b {
+  font-weight: 660;
+  display: block;
+  line-height: 1.25;
+}
+.ingredient-grid small {
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+  color: #66756f;
+  font-weight: 500;
+}
+.ingredient-grid button:hover,
+.provider-choices button:hover,
+.meal-options button:hover {
+  border-color: #84c8af;
+}
+.ingredient-grid button[aria-pressed='true'],
+.provider-choices button[aria-pressed='true'],
+.meal-options button[aria-pressed='true'] {
+  background: #ebf9f3;
+  color: #057454;
+  border-color: #14a079;
+  box-shadow: inset 0 0 0 0.5px #14a079;
+}
+.ingredients .recipe-hint {
+  font-size: 14px;
+  margin-top: 12px;
+}
+.soon-box {
+  margin: 18px 0 23px;
+  padding: 15px 17px;
+  border-radius: 14px;
+  background: #fff8e9;
+}
+.soon-box label {
+  cursor: pointer;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: #8f5819;
+  font-size: 15px;
+  font-weight: 650;
+}
+.soon-box input {
+  margin-left: auto;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--green);
+}
+.soon-items {
+  margin-top: 10px;
+}
+.soon-items button {
+  background: white;
+  border: 1px solid #eddab1;
+  color: #865014;
+}
+.soon-items button[aria-pressed='false'] {
+  background: transparent;
+  color: #846e57;
+  text-decoration: line-through;
+}
+.soon-items .recipe-hint {
+  margin: 0;
+}
+.meal-options fieldset {
+  min-width: 0;
+}
+.meal-options fieldset > div,
+.provider-choices {
+  display: flex;
+  gap: 6px;
+}
+.meal-options fieldset > div {
+  flex-wrap: wrap;
+}
+.meal-options fieldset button {
+  flex: 1 0 auto;
+  padding: 0 8px;
+}
+.meal-options legend,
+.meal-note,
+.preview-heading label {
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+.meal-options button,
+.provider-choices button {
+  height: 39px;
+  font-size: 14px;
+  flex: 1;
+  border-radius: 10px;
+}
+.meal-note {
+  margin: 21px 0 0;
+}
+.meal-note input,
+.handoff textarea {
+  display: block;
+  border: 1px solid #dce5e2;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-weight: 450;
+  width: 100%;
+  margin-top: 9px;
+  color: #27473b;
+}
+.provider-choices {
+  margin: 18px 0;
+  gap: 10px;
+}
+.provider-choices button {
+  font-size: 16px;
+  height: 46px;
+}
+.preview-heading label {
+  margin-bottom: 0;
+}
+.handoff {
+  position: sticky;
+  top: 18px;
+}
+.handoff textarea {
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  background: #f6f9f7;
+  resize: vertical;
+  min-height: 180px;
+  height: clamp(245px, 37vh, 360px);
+}
+.handoff .launch {
+  width: 100%;
+  height: 49px;
+  margin-top: 18px;
+  font-size: 16px;
+}
+.handoff .recipe-hint,
+.copy-result {
+  font-size: 14px;
+  margin-top: 14px;
+}
+.copy-result,
+.copy-result a {
+  color: var(--green);
+  font-weight: 620;
+}
+@media (max-width: 1070px) {
+  .ingredient-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .planner-box {
+    padding: 20px;
+  }
+  .planner-grid {
+    gap: 15px;
+  }
+  .bar nav {
+    margin-left: 30px;
+    gap: 20px;
+  }
+}
+@media (max-width: 875px) {
+  .planner-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ingredient-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .handoff {
+    position: static;
+  }
+  .handoff textarea {
+    height: 240px;
+  }
+}
+@media (max-width: 690px) {
+  .bar nav button[aria-current]:after {
+    width: 84%;
+  }
+  .ingredient-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tag-filter {
+    overflow: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+    padding: 1px 0 5px;
+    margin: 0 0 9px;
+  }
+  .tag-filter button {
+    padding: 8px 11px;
+  }
+  .planner-heading {
+    position: relative;
+    display: block;
+    margin: 5px 0 18px;
+  }
+  .planner-heading h1 {
+    font-size: 24px;
+    line-height: 37px;
+  }
+  .planner-heading p {
+    margin-top: 7px;
+    font-size: 14px;
+  }
+  .planner-heading .secondary {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 37px;
+    font-size: 14px;
+    padding: 0 11px;
+    gap: 4px;
+  }
+  .planner-box {
+    border-radius: 17px;
+    padding: 17px;
+  }
+  .planner-box h2 {
+    font-size: 18px;
+  }
+  .ingredient-grid button {
+    padding: 8px;
+    min-height: 62px;
+    gap: 7px;
+    font-size: 15px;
+  }
+  .ingredient-grid span.food {
+    width: 31px;
+    height: 31px;
+    font-size: 22px;
+  }
+  .ingredient-grid button > .lucide {
+    width: 14px;
+  }
+}
+@media (max-width: 390px) {
+  .planner-box {
+    padding: 13px;
+  }
+  .ingredient-grid button {
+    gap: 5px;
+    padding: 7px;
+  }
+  .ingredient-grid button {
+    position: relative;
+  }
+  .ingredient-grid button > .lucide {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    padding: 1px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    color: white;
+    background: var(--green);
+  }
+  .ingredient-grid span.food {
+    width: 28px;
+    height: 28px;
+  }
+  .ingredient-grid small {
+    font-size: 12px;
+  }
+  .ingredient-heading h2 span {
+    font-size: 13px;
+  }
+  .ingredient-heading button {
+    font-size: 13px;
+  }
+  .planner-heading h1 {
+    font-size: 21px;
+  }
+  .planner-heading .secondary {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+  header .bar nav button {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+.firebase/
+.env*
+!.env.example
+.firebaserc
+.fridge-project.json
+firebase.deploy.json

@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function validRole(role) {
+      return role in ['read', 'edit'];
+    }
+
+    // 한 번만 쓸 수 있는 가족 초대. 코드를 아는 로그인 사용자만 한 건씩 읽는다.
+    match /invites/{code} {
+      function inviter() {
+        return google() && resource.data.owner == request.auth.uid;
+      }
+      function joining() {
+        return google()
+          && !exists(/databases/$(database)/documents/memberships/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/memberships/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/memberships/$(request.auth.uid)).data.code == code;
+      }
+      allow get: if google();
+      allow list: if inviter();
+      allow create: if google() && code.matches('[0-9A-Za-z]{22}|[0-9a-f]{32}')
+        && request.resource.data.keys().hasOnly(['owner', 'ownerEmail', 'role', 'expires'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && validRole(request.resource.data.role)
+        && request.resource.data.expires is timestamp
+        && request.resource.data.expires > request.time
+        && request.resource.data.expires < request.time + duration.value(8, 'd');
+      allow delete: if inviter() || joining();
+    }
+
+    // 문서 ID는 참여한 사람의 uid다. 그래서 한 사람은 한 냉장고에만 참여한다.
+    match /memberships/{member} {
+      function invited(d) {
+        let path = /databases/$(database)/documents/invites/$(d.code);
+        let invite = get(path).data;
+        return invite.owner == d.owner && invite.ownerEmail == d.ownerEmail
+          && invite.role == d.role && invite.expires > request.time && !existsAfter(path);
+      }
+      allow get: if google() && (request.auth.uid == member || resource.data.owner == request.auth.uid);
+      allow list: if google() && resource.data.owner == request.auth.uid;
+      allow create: if google() && request.auth.uid == member
+        && request.resource.data.keys().hasOnly(['owner', 'ownerEmail', 'role', 'code', 'email', 'joined'])
+        && request.resource.data.owner != member
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.joined == request.time
+        && request.resource.data.code is string && request.resource.data.code.matches('[0-9A-Za-z]{22}|[0-9a-f]{32}')
+        && invited(request.resource.data);
+      allow update: if google() && resource.data.owner == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+        && validRole(request.resource.data.role);
+      allow delete: if google() && (request.auth.uid == member || resource.data.owner == request.auth.uid);
+    }
+
+    match /users/{uid} {
+      function owner() {
+        return google() && request.auth.uid == uid;
+      }
+      function family(roles) {
+        let membership = get(/databases/$(database)/documents/memberships/$(request.auth.uid)).data;
+        return google() && membership.owner == uid && membership.role in roles;
+      }
+
+      match /fridge/{entry} {
+        function preferences(d) {
+          return entry == 'settings' && d.keys().hasOnly(['title', 'warning', 'customTags'])
+            && (!('customTags' in d) || d.customTags is list)
+            && d.title is string && d.title.size() > 0 && d.title.size() <= 18
+            && d.warning in [1, 2, 3, 5, 7, 14];
+        }
+        function item(d) {
+          return entry.matches('i-.+') && d.keys().hasOnly([
+              'id','name','space','expiry','purchaseDate','purchaseYear','amountMilli','packSize','total','unit','order','event','date','tags','favorite'
+            ])
+            && d.id is string && d.id.size() > 0 && d.id.size() <= 150
+            && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+            && (!('tags' in d) || d.tags is list)
+            && (!('favorite' in d) || d.favorite is bool)
+            && d.space in ['냉장','냉동','실온','생활용품']
+            && !('expiry' in d && 'purchaseYear' in d)
+            && !('purchaseDate' in d && ('expiry' in d || 'purchaseYear' in d))
+            && (!('purchaseDate' in d) || (d.purchaseDate is string
+                && d.purchaseDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+            && (!('expiry' in d) || (d.expiry is string
+                && d.expiry.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+            && (!('purchaseYear' in d) || (d.purchaseYear is int && d.purchaseYear >= 1900
+                && d.purchaseYear <= (request.time + duration.value(14,'h')).year()))
+            && d.unit in ['개','g','kg','ml','L','팩','병','봉','장','통','모','롤','%']
+            && (!('packSize' in d) || (d.packSize is number && d.packSize >= 0.001 && d.packSize <= 9999999))
+            && (!('total' in d) || d.total is number)
+            && d.amountMilli is int && d.amountMilli >= 1
+            && d.amountMilli <= (d.unit == '%' ? 100000 : 9999999000)
+            && d.order is int
+            && ((!('event' in d) && !('date' in d))
+              || (d.event in ['소비 완료','폐기'] && d.date is string
+                && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')));
+        }
+        allow read: if owner() || family(['read', 'edit']);
+        allow delete: if owner() || family(['edit']);
+        allow create, update: if (owner() || family(['edit'])) && (preferences(request.resource.data) || item(request.resource.data));
+      }
+
+      // 물품별 하루 집계. 증감분이 합쳐지므로 동시에 되돌리면 잠시 음수일 수 있다.
+      match /usage/{entry} {
+        function amount(value) {
+          return value is int && value >= -9999999000 && value <= 9999999000;
+        }
+        function usage(d) {
+          return d.keys().hasOnly(['id','item','name','unit','date','usedMilli','wastedMilli','boughtMilli'])
+            && d.id is string && d.id.size() > 0 && d.id.size() <= 200
+            && d.item is string && d.item.size() > 0 && d.item.size() <= 150
+            && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+            && d.unit in ['개','g','kg','ml','L','팩','병','봉','장','통','모','롤','%']
+            && d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && amount(d.usedMilli) && amount(d.wastedMilli) && amount(d.boughtMilli);
+        }
+        allow read: if owner() || family(['read', 'edit']);
+        allow delete: if owner() || family(['edit']);
+        allow create, update: if (owner() || family(['edit'])) && usage(request.resource.data);
+      }
+
+      // 장보기 목록(s-), 최소 유지 수량(m-), 마지막 재고 점검일(audit). 물품 이름이 문서 ID라 가족이 동시에 담아도 하나만 남는다.
+      match /shopping/{entry} {
+        function isDate(value) {
+          return value is string && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+        }
+        function need(d) {
+          return d.id is string && d.id.size() > 0 && d.id.size() <= 80
+            && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+            && d.unit in ['개','g','kg','ml','L','팩','병','봉','장','통','모','롤','%']
+            && d.amountMilli is int && d.amountMilli >= 1
+            && d.amountMilli <= (d.unit == '%' ? 100000 : 9999999000)
+            && d.order is int;
+        }
+        function buy(d) {
+          return entry.matches('s-.+') && d.keys().hasOnly([
+              'id','name','amountMilli','unit','order','household','auto','note','query','done','doneBy'
+            ])
+            && need(d) && d.household is bool
+            && (!('auto' in d) || d.auto is bool)
+            && (!('note' in d) || (d.note is string && d.note.size() <= 100))
+            && (!('query' in d) || (d.query is string && d.query.size() <= 60))
+            && (!('done' in d) || isDate(d.done))
+            && (!('doneBy' in d) || (d.doneBy is string && d.doneBy.size() <= 60));
+        }
+        function minimum(d) {
+          return entry.matches('m-.+') && d.keys().hasOnly(['id','name','amountMilli','unit','order','skipped'])
+            && need(d) && (!('skipped' in d) || isDate(d.skipped));
+        }
+        function audit(d) {
+          return entry == 'audit' && d.keys().hasOnly(['date']) && isDate(d.date);
+        }
+        allow read: if owner() || family(['read', 'edit']);
+        allow delete: if owner() || family(['edit']);
+        allow create, update: if (owner() || family(['edit']))
+          && (buy(request.resource.data) || minimum(request.resource.data) || audit(request.resource.data));
+      }
+    }
+  }
+}

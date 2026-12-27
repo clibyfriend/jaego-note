@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 224" fill="none" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <linearGradient id="mint" x1=".2" y1="0" x2=".8" y2="1">
+   <stop stop-color="#b6f3d8"/><stop offset=".65" stop-color="#85dbb7"/><stop offset="1" stop-color="#6bcea8"/>
+  </linearGradient>
+  <linearGradient id="paper" x2=".6" y2="1">
+   <stop stop-color="#ffe5ad"/><stop offset="1" stop-color="#f7bc74"/>
+  </linearGradient>
+  <linearGradient id="tomato" x2=".5" y2="1">
+   <stop stop-color="#ff9a6a"/><stop offset="1" stop-color="#ff5f48"/>
+  </linearGradient>
+  <path id="spark" d="M0-14Q2-2 11 0Q2 2 0 14Q-2 2-11 0Q-2-2 0-14Z"/>
+ </defs>
+ <ellipse cx="254" cy="191" rx="163" ry="12" fill="#57b58c" opacity=".19"/>
+ <ellipse cx="252" cy="189" rx="123" ry="7" fill="#57b58c" opacity=".18"/>
+ <g fill="#ffbf37">
+  <use href="#spark" transform="translate(103 90) scale(.96)"/>
+  <use href="#spark" transform="translate(346 38) scale(.7)"/>
+  <use href="#spark" transform="translate(430 137) scale(.91)"/>
+ </g>
+ <g fill="#fff">
+  <use href="#spark" transform="translate(52 132) scale(.85)"/>
+  <use href="#spark" transform="translate(405 52)"/>
+  <use href="#spark" transform="translate(128 46) scale(.52)"/>
+ </g>
+ <g transform="rotate(-3 232 110)" stroke="#236c56" stroke-width="2.5">
+  <path d="M182 176v11q0 4 4 4h9q4 0 4-4v-10m66-1v11q0 4 4 4h9q4 0 4-4v-10" fill="#45866d"/>
+  <rect x="163" y="21" width="137" height="160" rx="20" fill="#51b88e"/>
+  <rect x="163" y="21" width="115" height="160" rx="18" fill="url(#mint)"/>
+  <path d="M164 81h114l21-1v6l-21 1H164z" fill="#4ba680"/>
+  <path d="M168 75q2 3 9 3h91q6 0 6-4m-105 22q0-5 5-5h95" stroke="#ccf8e0" stroke-width="3" opacity=".75"/>
+  <path d="M170 50V40q0-12 13-12h22m8 0h5" stroke="#e5fff0" stroke-width="4"/>
+  <path d="M285 39v33m0 24v49" stroke="#76d0a3" stroke-width="4"/>
+  <g fill="#318b6c" stroke="none"><rect x="175" y="55" width="10" height="22" rx="5"/><rect x="175" y="98" width="10" height="33" rx="5"/></g>
+  <g fill="#fffcec" stroke-width="2.2"><rect x="173" y="51" width="9" height="22" rx="4.5"/><rect x="173" y="94" width="9" height="33" rx="4.5"/></g>
+  <g transform="rotate(10 244 53)">
+   <path d="M227 39h33v32h-33z" fill="#318b6c" opacity=".4" stroke="none"/>
+   <path d="M225 36h33v26l-6 6h-27Z" fill="#fff6bc" stroke="#427658" stroke-width="1.7"/>
+   <path d="M252 68v-6h6" stroke-width="1.4" fill="#ffdb76"/>
+   <path d="M241 59c-18-11-5-17 0-11 5-7 17-1 0 11Z" fill="#ff8264" stroke="none"/>
+   <circle cx="241" cy="36" r="4.7" fill="#ffb742" stroke="#ab732a" stroke-width="1.6"/>
+  </g>
+  <g fill="#1a493e" stroke="none">
+   <ellipse cx="211" cy="115" rx="3.7" ry="5.1"/>
+   <ellipse cx="246" cy="115" rx="3.7" ry="5.1"/>
+   <ellipse cx="203" cy="125" rx="7" ry="4" fill="#ffb194"/>
+   <ellipse cx="254" cy="125" rx="7" ry="4" fill="#ffb194"/>
+  </g>
+  <path d="M222 121c2 7 11 7 13 0" stroke="#1a493e" stroke-width="3.5"/>
+ </g>
+ <!-- A market bag with a baguette, greens and a carrot -->
+ <g stroke-width="2.3">
+  <g stroke="#338559">
+   <path fill="#83c95f" d="M337 135c-7-48 10-75 24-64 6 5 1 14 1 14s18-23 28-10c9 11-10 25-10 25 20-12 30 10 6 22l-32 19Z"/>
+   <path d="M347 132q13-31 32-48m-19 25 23-3m-27 11-2-23"/>
+  </g>
+  <g transform="rotate(-15 310 100)" stroke="#ad682b">
+   <rect x="295" y="49" width="32" height="108" rx="16" fill="#ffbd54"/>
+   <path d="M301 67q0-10 10-12" stroke="#ffeaa4" stroke-width="4"/>
+   <path d="m310 76 16-5m-16 20 16-5m-16 20 16-5" stroke="#d98031" stroke-width="5"/>
+  </g>
+  <path d="M333 104q-19-30-8-32 7-1 11 17 4-31 13-24 6 6-6 26 15-18 19-8 3 7-20 23" fill="#55b16b" stroke="#297652"/>
+  <path d="M319 137q-6-45 14-42 25 2 14 47" fill="#ff9648" stroke="#bd632c"/>
+  <path d="M322 106h8m-10 10h5" stroke="#dc6e27" stroke-width="3"/>
+  <path d="m293 128 31-7 65-7-8 67-20 11-63-6Z" fill="#db9250" stroke="#975b2e"/>
+  <path d="m287 122 9-5 9 4 10-5 9 4 9-5 9 4 10-5 9 4 9-5-6 78-73-4Z" fill="url(#paper)" stroke="#975b2e"/>
+  <path d="m370 113 6 4 6-5 7 2m-12 25-5 39 9 3" stroke="#975b2e"/>
+  <path d="M307 136q-2 37 35 31 11-3 11-30" stroke="#b57235" stroke-width="4"/>
+  <path d="M306 135q-1 34 34 29 11-3 12-29" stroke="#fff4d4" stroke-width="4"/>
+ </g>
+ <!-- Tomato -->
+ <g transform="rotate(8 143 167)">
+  <path d="M143 143c-37-11-52 43-11 51 48 9 60-58 11-51Z" fill="url(#tomato)" stroke="#b84631" stroke-width="2.4"/>
+  <path d="M117 163q1-7 7-10" stroke="#ffcab0" stroke-width="4"/>
+  <path d="M142 143q-6-9-3-15m2 13q-8-9-18-7l11 8-13 5q10 3 17-1l4 8 4-9 12 3-8-7 9-7q-12-1-18 7Z" fill="#55b566" stroke="#236e4a" stroke-width="2.3"/>
+  <path d="M136 170q4 6 9 0" stroke="#532d20" stroke-width="2.4"/>
+  <g fill="#532d20"><ellipse cx="129" cy="166" rx="2.6" ry="3.4"/><ellipse cx="152" cy="166" rx="2.6" ry="3.4"/></g>
+ </g>
+ <g stroke="#339669" stroke-width="3.6">
+  <path d="m85 153 12 5m-7-22 12 13m292 15 12-5m-10 14 8 1"/>
+ </g>
+</svg>

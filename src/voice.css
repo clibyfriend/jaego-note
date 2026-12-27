@@ -1,0 +1,163 @@
+.voice-button {
+  position: fixed;
+  z-index: 2;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 26px;
+  background: #203f38;
+  color: white;
+  font-size: 15px;
+  font-weight: 650;
+  box-shadow: 0 6px 22px #0b302640;
+}
+.voice-button:hover {
+  background: var(--green);
+}
+/* 마지막 물품의 버튼이 떠 있는 음성 버튼에 가리지 않게 한다. */
+main:has(+ .voice-button) {
+  padding-bottom: 100px;
+}
+.voice-live {
+  text-align: center;
+  padding: 24px 16px;
+  border-radius: 16px;
+  background: #ebf9f3;
+  color: var(--green);
+}
+.voice-live svg {
+  display: block;
+  margin: 0 auto 10px;
+  animation: voice-pulse 1.4s ease-in-out infinite;
+}
+.voice-live p {
+  margin-top: 8px;
+  min-height: 1.5em;
+  line-height: 1.5;
+  font-size: 17px;
+  color: #40534d;
+  overflow-wrap: anywhere;
+}
+@keyframes voice-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-live svg {
+    animation: none;
+  }
+}
+.voice-result {
+  padding: 16px 18px;
+  border: 1px solid #14a079;
+  border-radius: 14px;
+  background: #ebf9f3;
+  overflow-wrap: anywhere;
+}
+.voice-result p {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #40534d;
+}
+.voice-result strong {
+  color: var(--green);
+}
+.voice-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.voice-choices button {
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  text-align: left;
+  font-size: 14px;
+  color: #53645e;
+}
+.voice-choices button b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 15px;
+  color: #243b35;
+}
+.voice-choices button[aria-pressed='true'] {
+  border-color: #14a079;
+  background: #ebf9f3;
+}
+.voice-places {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.voice-places button {
+  height: 40px;
+  padding: 0 2px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: white;
+  color: #53605e;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.voice-places button[aria-pressed='true'] {
+  border-color: #14a079;
+  background: var(--green);
+  color: white;
+  font-weight: 650;
+}
+.voice-others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: #53645e;
+}
+.voice-others span {
+  width: 100%;
+}
+.voice-others button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  color: #243b35;
+  font-size: 14px;
+}
+.voice-examples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.8;
+  font-size: 14px;
+  color: #53645e;
+}
+.voice .hint {
+  margin: 0;
+  font-size: 13px;
+}
+.voice .actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.voice-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--green);
+}
