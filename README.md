@@ -4,14 +4,23 @@
 
 ## 설치
 
-Windows PC와 Google 계정이 필요합니다.
+PC와 Google 계정이 필요합니다. 먼저 이 저장소를 **Code → Download ZIP**으로 받아 압축을 풉니다.
+
+### AI에게 맡기기
+
+**Claude Code**나 **Codex**(ChatGPT의 코딩 도구)에서 압축을 푼 폴더를 열고 이렇게 말하세요.
+
+> AGENTS.md를 읽고 설치해줘
+
+Node.js 확인부터 Firebase 프로젝트 생성과 배포까지 AI가 진행합니다. 직접 할 일은 Firebase 약관 동의와 브라우저에서 Google 계정을 허용하는 것입니다. 웹사이트의 일반 Claude·ChatGPT 채팅은 PC에서 명령을 실행하지 못하므로, 아래 방법을 안내받는 데만 쓸 수 있습니다.
+
+### 직접 설치하기 (Windows)
 
 1. [Node.js 24](https://nodejs.org/)를 설치합니다.
-2. 이 저장소를 **Code → Download ZIP**으로 받아 압축을 풉니다.
-3. Firebase를 처음 쓰는 계정이면 [Firebase 콘솔](https://console.firebase.google.com/)에 한 번 로그인해 약관에 동의합니다.
-4. 압축을 푼 폴더에서 터미널을 열고 `npm.cmd ci`를 실행합니다.
-5. **GoogleSync.cmd**를 실행하고 브라우저에서 본인의 Google 계정으로 승인합니다.
-6. 끝나면 창에 표시되는 주소를 PC와 휴대폰에서 엽니다.
+2. Firebase를 처음 쓰는 계정이면 [Firebase 콘솔](https://console.firebase.google.com/)에 한 번 로그인해 약관에 동의합니다.
+3. **GoogleSync.cmd**를 두 번 클릭합니다. 필요한 파일은 처음 한 번 자동으로 설치됩니다.
+4. 창에 질문이 나오면 답하고(`n`을 골라도 됩니다), 브라우저가 열리면 본인의 Google 계정으로 허용합니다.
+5. 끝나면 창에 표시되는 주소를 PC와 휴대폰에서 엽니다.
 
 만들어진 `.fridge-project.json`은 본인 프로젝트 연결 정보입니다. 지우지 말고 보관하고, 다른 사람에게 주거나 저장소에 올리지 마세요. 자세한 내용은 [관리자를 위한 배포 방법](#관리자를-위한-배포-방법)에 있습니다.
 
@@ -88,7 +97,7 @@ PC와 안드로이드에서 같은 웹 주소를 열고 같은 Google 계정으�
 
 ## 관리자를 위한 배포 방법
 
-처음 설치할 때만 PC에서 **GoogleSync.cmd**를 실행하거나 프로젝트 폴더에서 `npm.cmd run cloud`를 실행하세요. Firebase 프로젝트를 관리할 Google 계정의 승인이 필요합니다. 다른 PC에 소스만 복사했다면 먼저 Node.js 24를 설치하고 `npm.cmd ci`를 실행하세요.
+처음 설치할 때만 PC에서 **GoogleSync.cmd**를 실행하거나 프로젝트 폴더에서 `npm.cmd run cloud`를 실행하세요. Firebase 프로젝트를 관리할 Google 계정의 승인이 필요합니다. 먼저 Node.js 24가 설치되어 있어야 합니다. `npm.cmd run cloud`를 직접 쓸 때는 `npm.cmd ci`를 먼저 실행하세요.
 
 - 실행 도구는 새 전용 프로젝트를 만들고 Firebase Authentication의 Google 로그인, Firestore 기본 데이터베이스(서울), 접근 규칙, Firebase Hosting을 설정합니다. 기존의 다른 프로젝트를 선택하지 않습니다. 결제 계정을 연결하지 않습니다.
 - 웹 페이지 주소는 공개되며 로그인한 각 계정은 자신의 데이터만 읽고 쓸 수 있습니다. URL을 아는 다른 Google 사용자도 자기 목록을 생성할 수 있습니다. 사용량은 해당 Firebase 프로젝트에 집계됩니다.
