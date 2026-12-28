@@ -121,6 +121,8 @@ test('장보기와 새 필드의 접근 규칙, 큰 목록 저장', async () => 
     const item = { id: 'a', name: '두부', space: '냉장', unit: '모', amountMilli: 1000, order: 1 }
     await assertSucceeds(setDoc(at(mine, 'i-a', 'fridge'), { ...item, favorite: true }))
     await assertFails(setDoc(at(mine, 'i-a', 'fridge'), { ...item, favorite: '예' }))
+    await assertSucceeds(setDoc(at(mine, 'i-a', 'fridge'), { ...item, uncounted: true }))
+    await assertFails(setDoc(at(mine, 'i-a', 'fridge'), { ...item, uncounted: '예' }))
 
     // 물품 200개를 한 번에 바꾸거나 되돌려도 규칙의 한도에 걸리지 않는다.
     const ids = Array.from({ length: 200 }, (_, i) => String(i))

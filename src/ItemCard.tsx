@@ -60,7 +60,7 @@ export function ItemCard({
   favorite: () => void
   pickTag: (tag: string) => void
 }) {
-  const { name, space, amount, unit } = item
+  const { name, space, amount, unit, uncounted } = item
   const pack = packOf(item)
   const friendly = friendlyAmount(item)
   const Location = spaceIcons[space]
@@ -158,7 +158,8 @@ export function ItemCard({
           disabled={!canEdit}
           aria-label={canEdit ? name + ' 남은 양 수정' : undefined}
         >
-          <span>남은 양</span> <strong>{friendly ?? number(amount)}</strong> {!friendly && unit}
+          <span>남은 양</span> <strong>{uncounted ? amountText(item) : (friendly ?? number(amount))}</strong>{' '}
+          {!uncounted && !friendly && unit}
           {pack && amount >= pack && (
             <small>
               총 {number(amount)}
@@ -166,7 +167,7 @@ export function ItemCard({
             </small>
           )}
         </button>
-        {canEdit && (
+        {canEdit && !uncounted && (
           <div className="steps">
             {[-1, 1].map((n) => {
               const Icon = n === 1 ? Plus : Minus

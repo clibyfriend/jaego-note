@@ -31,6 +31,8 @@ export type Item = {
   unit: Unit
   /** 한 통에 든 양. `unit`과 같은 단위이며 무게·부피 단위에서만 쓴다. */
   packSize?: number
+  /** 소금처럼 양을 세지 않는 물품이면 true. `amount`는 1, `unit`은 '개'로 두고 화면과 계산에 쓰지 않는다. */
+  uncounted?: boolean
   tags?: string[]
   favorite?: boolean
   sample?: boolean
@@ -127,7 +129,9 @@ export const measured = (unit: Unit) => ['g', 'kg', 'ml', 'L'].includes(unit)
 export const halves = (unit: Unit) => ['통', '병', '팩', '봉'].includes(unit)
 export const packOf = (item: Pick<Item, 'unit' | 'packSize'>) =>
   measured(item.unit) ? item.packSize : undefined
-type Amount = Pick<Item, 'amount' | 'unit' | 'packSize'>
+type Amount = Pick<Item, 'amount' | 'unit' | 'packSize' | 'uncounted'>
+/** 수량 없이 등록하는 물품의 저장값. 이 필드를 모르는 구버전 화면에서는 1개로 보인다. */
+export const noAmount = { amount: 1, unit: '개', uncounted: true } as const
 /** "1통 + 200ml", "1통 반"처럼 풀어 쓴 양. 풀어 쓸 것이 없으면 undefined. */
 export function friendlyAmount({ amount, unit, packSize }: Amount) {
   const pack = packOf({ unit, packSize })
@@ -144,7 +148,7 @@ export function friendlyAmount({ amount, unit, packSize }: Amount) {
   return amount < 1 ? `반 ${unit}` : `${number(Math.floor(amount))}${unit} 반`
 }
 export const amountText = (item: Amount, gap = '') =>
-  friendlyAmount(item) ?? number(item.amount) + gap + item.unit
+  item.uncounted ? '있음' : (friendlyAmount(item) ?? number(item.amount) + gap + item.unit)
 export const maxAmount = (unit: Unit) => (unit === '%' ? 100 : 9999999)
 export function dateLabel(item: Item) {
   if (item.expiry) return format(item.expiry)
@@ -248,6 +252,7 @@ export function readBackup(text: string): Inventory {
       item.amount >= 0.001 &&
       item.amount <= maxAmount(item.unit) &&
       optional(item.favorite, isFlag) &&
+      optional(item.uncounted, isFlag) &&
       (item.sample === undefined || typeof item.sample === 'boolean')
     )
   }

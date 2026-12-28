@@ -7,6 +7,7 @@ import {
   day,
   measured,
   nameKey,
+  noAmount,
   packOf,
   sameName,
   spaceLabel,
@@ -35,6 +36,7 @@ let made = 0
 const newKey = () => 'row' + ++made
 /** 말하지 않은 양은 전에 쓰던 단위로 하나로 본다. */
 function oneOf(past?: Item): Amount {
+  if (past?.uncounted) return noAmount
   if (!past || past.unit === '%') return { amount: 1, unit: '개' }
   const pack = packOf(past)
   if (pack) return { amount: pack, unit: past.unit, packSize: pack }
@@ -263,7 +265,7 @@ export function DraftList({
                   <p>
                     {sum
                       ? '이 목록에 같은 물품이 있어요.'
-                      : '이 목록에 같은 물품이 있어요. 날짜, 장소나 단위가 달라 따로 등록돼요.'}
+                      : '이 목록에 같은 물품이 있어요. 날짜, 장소나 단위가 다르거나 수량이 없어 따로 등록돼요.'}
                   </p>
                   {sum && (
                     <button

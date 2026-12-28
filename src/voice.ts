@@ -3,6 +3,7 @@ import {
   isHousehold,
   maxAmount,
   nameKey as canonical,
+  noAmount,
   packOf,
   tagsFor,
   validDate,
@@ -461,24 +462,29 @@ function readTagEdit(
   }
 }
 
+const withoutAmount = /(?<=^|\s)(?:수량|개수|갯수)\s?없(?:이|음|는)(?=\s|$)/
+
 function readAddition(
   text: string,
-  rest: string,
+  source: string,
   quantity: Quantity | undefined,
   dates: Dates,
   hints: VoiceHints,
   tags?: string[],
 ): Addition | { type: 'problem'; message: string } {
+  const rest = source.replace(withoutAmount, ' ')
   const place = places.find(([, pattern]) => pattern.test(rest))
   const name = nameFrom(place ? rest.replace(place[1], ' ') : rest).replace(/(?:을|를|은|는)$/, '')
   if (!name) return problem('추가할 물품 이름을 함께 말해 주세요.')
   if (name.length > 40) return problem('물품 이름이 너무 길어요. 짧게 말해 주세요.')
   const { amount, unit = '개' } = quantity ?? { amount: 1 }
+  const past = hints.past?.find((item) => canonical(item.name) === canonical(name))
+  const uncounted = !quantity && (rest !== source || !!past?.uncounted)
   if (!validAmount(amount, unit)) return problem('등록할 수 없는 양이에요. 다시 말해 주세요.')
   const space = place?.[0] ?? guessSpace(name, hints)
   return {
     type: 'add',
-    item: { name, space, amount, unit, tags: tagsFor({ name, space, tags }) },
+    item: { name, space, ...(uncounted ? noAmount : { amount, unit }), tags: tagsFor({ name, space, tags }) },
     ...(tags ? { tags } : {}),
     dates: /기한|까지/.test(text) || bought.test(text) ? dates : {},
   }
@@ -560,6 +566,8 @@ export function resolveVoice(action: VoiceAction, item: Item): VoiceChange {
     return { type: 'update', item: { ...rest, tags }, step: false }
   }
   if (action.type === 'use') {
+    if (item.uncounted)
+      return problem(`‘${item.name}’은(는) 수량 없이 등록한 물품이에요. 다 썼으면 "${item.name} 다 썼어"라고 말해 주세요.`)
     const used = action.half ? round(item.amount / 2) : convert(action, item)
     if (used === null) return problem(`‘${item.name}’의 단위는 ${item.unit}예요. 같은 단위로 말해 주세요.`)
     if (used <= 0) return problem('양을 다시 말해 주세요.')
@@ -567,11 +575,11 @@ export function resolveVoice(action: VoiceAction, item: Item): VoiceChange {
     if (amount <= 0) return { type: 'finish', item, event: action.event }
     return { type: 'update', item: { ...item, amount }, step: true }
   }
-  const converted = convert(action, item)
-  const unit = converted === null ? action.unit! : item.unit
+  const converted = item.uncounted ? null : convert(action, item)
+  const unit = converted === null ? (action.unit ?? '개') : item.unit
   const amount = converted ?? action.amount
   if (!validAmount(amount, unit)) return problem('저장할 수 없는 양이에요. 다시 말해 주세요.')
-  const { sample, packSize, ...rest } = item
+  const { sample, packSize, uncounted, ...rest } = item
   const pack = unit === item.unit && packSize ? { packSize } : {}
   return { type: 'update', item: { ...rest, ...pack, amount, unit }, step: false }
 }

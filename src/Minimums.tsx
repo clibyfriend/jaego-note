@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Trash2 } from 'lucide-react'
 import { amountText, maxAmount, units, type Inventory, type Minimum, type Unit } from './inventory'
-import { stockOf } from './minimum'
+import { isUnknown, stockOf } from './minimum'
 
 function MinimumRow({
   minimum,
@@ -20,13 +20,13 @@ function MinimumRow({
   const [unit, setUnit] = useState<Unit>(minimum.unit)
   const valid = Number(amount) >= 0.001 && Number(amount) <= maxAmount(unit)
   const changed = Number(amount) !== minimum.amount || unit !== minimum.unit
-  const { amount: stock } = stockOf(data, minimum, today)
+  const stock = stockOf(data, minimum, today)
   return (
     <li>
       <div className="minimum-name">
         <b>{minimum.name}</b>
         <small>
-          현재 {amountText({ amount: stock, unit: minimum.unit })}
+          현재 {isUnknown(stock) ? '수량 모름' : amountText({ amount: stock.amount, unit: minimum.unit })}
         </small>
       </div>
       <input

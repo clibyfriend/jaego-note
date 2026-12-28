@@ -13,6 +13,7 @@ export const describeItem = (item: Item) =>
 export function totalText(items: Item[]) {
   const totals: Item[] = []
   for (const item of items) {
+    if (item.uncounted) continue
     const at = totals.findIndex((total) => convertAmount(item, total) !== null)
     if (at < 0) totals.push(item)
     else {
@@ -20,7 +21,8 @@ export function totalText(items: Item[]) {
       totals[at] = { ...totals[at], amount }
     }
   }
-  return totals.map(({ amount, unit }) => number(amount) + unit).join(' + ')
+  const texts = totals.map(({ amount, unit }) => number(amount) + unit)
+  return [...texts, ...(items.some((item) => item.uncounted) ? ['수량 모름'] : [])].join(' + ')
 }
 /** 날짜나 보관 장소가 다르거나 단위를 바꿀 수 없으면 따로 등록하는 편이 좋다. */
 export const shouldSeparate = (item: Item, matches: Item[]) =>
@@ -34,7 +36,7 @@ function Existing({ item, match, chosen, pick }: { item: Item; match: Item; chos
       <span className="radio">{chosen && <Check size={13} />}</span>
       <span>
         <b>{describeItem(match)}</b>
-        {!possible && <small>단위가 달라 합칠 수 없어요.</small>}
+        {!possible && <small>{item.uncounted || match.uncounted ? '수량이 없어' : '단위가 달라'} 합칠 수 없어요.</small>}
       </span>
     </button>
   )

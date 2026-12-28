@@ -1,4 +1,4 @@
-import { defaultTags, isHousehold, measured, nameKey, sameName, type Item, type Space } from './inventory'
+import { defaultTags, isHousehold, measured, nameKey, noAmount, sameName, type Item, type Space } from './inventory'
 import type { Amount } from './stock'
 import {
   fixCounts,
@@ -131,7 +131,7 @@ function readSegment(text: string, items: Item[], today: string, hints: VoiceHin
       text,
       message: command.type === 'problem' ? command.message : '무엇을 추가할지 알아듣지 못했어요.',
     }
-  const { name, amount, unit } = command.item
+  const { name, amount, unit, uncounted } = command.item
   const spoken = found[0]
   const said = places.some(([, pattern]) => pattern.test(text))
   const space = !said && carried && !isHousehold(name) ? carried : command.item.space
@@ -149,6 +149,7 @@ function readSegment(text: string, items: Item[], today: string, hints: VoiceHin
     type: 'item',
     ...{ text, name, space, dates },
     ...(command.tags ? { tags: command.tags } : {}),
+    ...(uncounted ? { amount: noAmount } : {}),
     ...(spoken ? { amount: { amount, unit: pack ? pack[0].unit! : unit } } : {}),
     ...(spoken && !pack && !spoken.unit ? { amount: { amount, unit: defaultUnit(name, hints) } } : {}),
     ...(pack ? { amount: { amount, unit: pack[0].unit!, packSize: pack[0].amount } } : {}),

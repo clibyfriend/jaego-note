@@ -20,6 +20,7 @@ import {
   defaultTags,
   maxAmount,
   measured,
+  noAmount,
   packOf,
   newId,
   tagsFor,
@@ -139,6 +140,7 @@ export function ItemForm({
   const [unit, setUnit] = useState<Unit>(source?.unit ?? '개')
   const [amount, setAmount] = useState(String(initial?.amount ?? (template ? fullAmount(template) : 1)))
   const [packSize, setPackSize] = useState(String((source && packOf(source)) ?? ''))
+  const [uncounted, setUncounted] = useState(!!source?.uncounted)
   const [error, setError] = useState('')
   const savedMinimum = minimumOf?.(name)
   const [typedMinimum, setMinimum] = useState<{ amount: string; unit?: Unit }>()
@@ -156,13 +158,17 @@ export function ItemForm({
           tags: withDraft(),
           space: place,
           ...dates[dateKind],
-          unit,
-          amount: Number(amount),
-          ...(measured(unit) && packSize ? { packSize: Number(packSize) } : {}),
+          ...(uncounted
+            ? noAmount
+            : {
+                unit,
+                amount: Number(amount),
+                ...(measured(unit) && packSize ? { packSize: Number(packSize) } : {}),
+              }),
           ...(source?.favorite ? { favorite: true } : {}),
           id: initial?.id ?? newId(),
         } as Item
-        submit(item, newMinimum())
+        submit(item, uncounted ? undefined : newMinimum())
       }}
     >
       {(voice || many) && (
@@ -270,38 +276,53 @@ export function ItemForm({
       {dateKind === '구매일' && oldYear && !bought && (
         <p className="hint">{oldYear}년 구매로 등록돼 있어요. 날짜를 고르면 구매일로 바뀌어요.</p>
       )}
-      <div className="numbers">
-        <label>
-          남은 양
-          <input
-            type="number"
-            inputMode="decimal"
-            required
-            min={0.001}
-            max={maxAmount(unit)}
-            step={0.001}
-            value={amount}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-        </label>
-        <label>
-          단위
-          <select
-            value={unit}
-            onChange={(e) => {
-              const next = e.target.value as Unit
-              if (next === '%') setAmount('100')
-              setUnit(next)
-            }}
-          >
-            {units.map((u) => (
-              <option key={u}>{u}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {measured(unit) && (
+      <fieldset className="date-kind">
+        <legend>수량</legend>
+        <div className="places">
+          <button type="button" aria-pressed={!uncounted} onClick={() => setUncounted(false)}>
+            수량 적기
+          </button>
+          <button type="button" aria-pressed={uncounted} onClick={() => setUncounted(true)}>
+            수량 없이
+          </button>
+        </div>
+      </fieldset>
+      {uncounted ? (
+        <p className="hint">소금이나 양념처럼 양을 세지 않는 물품이에요. ‘있음’으로 보여 주고 재고 부족에서 제외해요.</p>
+      ) : (
+        <div className="numbers">
+          <label>
+            남은 양
+            <input
+              type="number"
+              inputMode="decimal"
+              required
+              min={0.001}
+              max={maxAmount(unit)}
+              step={0.001}
+              value={amount}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </label>
+          <label>
+            단위
+            <select
+              value={unit}
+              onChange={(e) => {
+                const next = e.target.value as Unit
+                if (next === '%') setAmount('100')
+                setUnit(next)
+              }}
+            >
+              {units.map((u) => (
+                <option key={u}>{u}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      {!uncounted && measured(unit) && (
         <>
           <label>
             한 통 용량 ({unit}, 선택)
@@ -320,7 +341,7 @@ export function ItemForm({
           <p className="hint">적어 두면 남은 양을 ‘1통 + 200ml’처럼 보여 줘요. 남은 양에는 전체를 합쳐 적어요.</p>
         </>
       )}
-      {minimumOf && (
+      {minimumOf && !uncounted && (
         <>
           <div className="numbers">
             <label>

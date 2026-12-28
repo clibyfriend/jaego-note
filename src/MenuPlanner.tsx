@@ -56,9 +56,7 @@ function describe(item: Item) {
     '- ' +
     item.name +
     (tags ? ' (' + tags + ')' : '') +
-    ' · 남은 양 ' +
-    number(item.amount) +
-    item.unit +
+    (item.uncounted ? '' : ' · 남은 양 ' + number(item.amount) + item.unit) +
     ' · ' +
     item.space
   )

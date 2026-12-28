@@ -73,12 +73,13 @@ service cloud.firestore {
         }
         function item(d) {
           return entry.matches('i-.+') && d.keys().hasOnly([
-              'id','name','space','expiry','purchaseDate','purchaseYear','amountMilli','packSize','total','unit','order','event','date','tags','favorite'
+              'id','name','space','expiry','purchaseDate','purchaseYear','amountMilli','packSize','total','unit','order','event','date','tags','favorite','uncounted'
             ])
             && d.id is string && d.id.size() > 0 && d.id.size() <= 150
             && d.name is string && d.name.size() > 0 && d.name.size() <= 40
             && (!('tags' in d) || d.tags is list)
             && (!('favorite' in d) || d.favorite is bool)
+            && (!('uncounted' in d) || d.uncounted is bool)
             && d.space in ['냉장','냉동','실온','생활용품']
             && !('expiry' in d && 'purchaseYear' in d)
             && !('purchaseDate' in d && ('expiry' in d || 'purchaseYear' in d))

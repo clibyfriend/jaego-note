@@ -135,7 +135,7 @@ function useSpeech(receive: (transcripts: string[]) => void, auto: boolean) {
   return { listening, error, start, stop: () => current.current?.stop() }
 }
 
-const quantity = (item: Pick<Item, 'amount' | 'unit' | 'packSize'>) => amountText(item, ' ')
+const quantity = (item: Pick<Item, 'amount' | 'unit' | 'packSize' | 'uncounted'>) => amountText(item, ' ')
 const dateOf = (item: Item) =>
   item.expiry ? '소비기한 ' + format(item.expiry) : dateLabel(item) || '날짜 없음'
 const tagText = (item: Pick<Item, 'name' | 'tags'>) =>

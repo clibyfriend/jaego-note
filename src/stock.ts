@@ -12,7 +12,7 @@ import {
   type Unit,
 } from './inventory'
 
-export type Amount = Pick<Item, 'amount' | 'unit' | 'packSize'>
+export type Amount = Pick<Item, 'amount' | 'unit' | 'packSize' | 'uncounted'>
 const round = (value: number) => +value.toFixed(3)
 const metric: Partial<Record<Unit, [kind: string, scale: number]>> = {
   g: ['무게', 1],
@@ -26,8 +26,9 @@ export function convertMetric(amount: number, from: Unit, to: Unit) {
   const [a, b] = [metric[from], metric[to]]
   return a && b && a[0] === b[0] ? round((amount * a[1]) / b[1]) : null
 }
-/** 확실하게 바꿀 수 있는 양만 바꾼다. 통은 한 통 용량을 알 때만 무게·부피와 바꾼다. */
-export function convertAmount(from: Amount, to: Pick<Item, 'unit' | 'packSize'>): number | null {
+/** 확실하게 바꿀 수 있는 양만 바꾼다. 통은 한 통 용량을 알 때만 무게·부피와 바꾼다. 수량이 없는 물품은 더하지 않는다. */
+export function convertAmount(from: Amount, to: Pick<Item, 'unit' | 'packSize' | 'uncounted'>): number | null {
+  if (from.uncounted || to.uncounted) return null
   const direct = convertMetric(from.amount, from.unit, to.unit)
   if (direct !== null) return direct
   const target = packOf(to)
@@ -103,7 +104,7 @@ export function fullAmount(item: Item) {
 
 /** 말하거나 적은 양을 전에 쓰던 단위에 맞춘다. 확실하지 않으면 그대로 둔다. */
 export function matchUnit(amount: Amount, past?: Item): Amount {
-  if (!past) return amount
+  if (!past || past.uncounted || amount.uncounted) return amount
   if (amount.unit !== past.unit && past.unit !== '%') {
     const converted = convertAmount(amount, past)
     if (converted) {
