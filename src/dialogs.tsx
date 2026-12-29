@@ -37,6 +37,7 @@ import {
 } from './inventory'
 import { AlertSetting } from './AlertSetting'
 import { Food } from './Food'
+import { HomeScreen } from './HomeScreen'
 import { fullAmount } from './stock'
 import type { Role } from './invite'
 
@@ -502,6 +503,7 @@ export function Preferences({
             </select>
           </label>
           {readOnly && <p className="hint">보기 권한이라 이름과 기준은 바꿀 수 없어요.</p>}
+          <HomeScreen />
           <AlertSetting />
           <button type="button" className="secondary family-open" onClick={family}>
             <Users size={17} />

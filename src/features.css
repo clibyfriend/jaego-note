@@ -497,3 +497,50 @@ form.more-input {
     font-size: 13px;
   }
 }
+
+/* 홈 화면에 추가 */
+.home-screen.banner {
+  margin-bottom: 12px;
+}
+.home-screen > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.home-screen .secondary {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.home-screen .icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+.home-guide {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.home-guide ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.home-guide p {
+  margin: 0;
+}
+.home-guide ol + p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.home-guide svg {
+  vertical-align: -2px;
+}

@@ -51,6 +51,7 @@ import { MenuPlanner, TagFilter } from './MenuPlanner'
 import { VoiceDialog, voiceAvailable, type VoiceResult } from './VoiceDialog'
 import { updateAlerts } from './alerts'
 import { DuplicateDialog } from './Duplicate'
+import { HomeScreen } from './HomeScreen'
 import { ItemCard } from './ItemCard'
 import { Minimums } from './Minimums'
 import { minimumOf, setMinimum, shortages } from './minimum'
@@ -503,6 +504,7 @@ function App({ account }: { account: Account }) {
           />
         ) : (
           <>
+            <HomeScreen banner />
             <section className="hero">
               <img className="pantry" src={pantry} alt="" />
               <h1>

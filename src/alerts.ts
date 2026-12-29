@@ -11,16 +11,10 @@ type PeriodicSync = {
   register: (tag: string, options: { minInterval: number }) => Promise<void>
   unregister: (tag: string) => Promise<void>
 }
-type InstallPrompt = Event & { prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }> }
 type AlertState = { warning: number; items: { name: string; expiry: string }[] }
 
 let latest: AlertState | undefined
-let installPrompt: InstallPrompt | undefined
-window.addEventListener('beforeinstallprompt', (e) => {
-  installPrompt = e as InstallPrompt
-})
 window.addEventListener('appinstalled', () => {
-  installPrompt = undefined
   if (alertsOn()) void registerBackground()
 })
 
@@ -37,12 +31,6 @@ export function alertsOn() {
   } catch {
     return false
   }
-}
-export const canInstall = () => !!installPrompt
-export async function install() {
-  const prompt = installPrompt
-  installPrompt = undefined
-  return (await prompt?.prompt())?.outcome === 'accepted'
 }
 
 async function worker() {

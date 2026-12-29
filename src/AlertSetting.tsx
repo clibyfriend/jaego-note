@@ -4,12 +4,11 @@ import {
   alertsBlocked,
   alertsOn,
   alertsSupported,
-  canInstall,
-  install,
   registerBackground,
   turnOffAlerts,
   turnOnAlerts,
 } from './alerts'
+import { canInstall, install, phoneBrowser } from './install'
 
 export function AlertSetting() {
   const [on, setOn] = useState(alertsOn)
@@ -55,10 +54,10 @@ export function AlertSetting() {
         {!on
           ? '기한 임박 기준에 든 물품이 있으면 하루 한 번 이 기기로 알려 드려요.'
           : background === false
-            ? '지금은 앱을 열어 둔 동안에만 알려 드려요. 휴대폰 Chrome에서 앱을 설치하면 닫아 둔 동안에도 알려 드려요.'
+            ? '지금은 앱을 열어 둔 동안에만 알려 드려요. 휴대폰 Chrome에서 홈 화면에 추가하면 닫아 둔 동안에도 알려 드려요.'
             : '앱을 닫아 두어도 하루 한 번쯤 알려 드려요. 확인하는 시각은 Chrome이 정해요.'}
       </p>
-      {on && background === false && canInstall() && (
+      {on && background === false && canInstall() && !phoneBrowser() && (
         <button
           type="button"
           className="secondary"
