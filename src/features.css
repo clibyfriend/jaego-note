@@ -544,3 +544,102 @@ form.more-input {
 .home-guide svg {
   vertical-align: -2px;
 }
+
+/* 휴대폰에서 한 줄로 보기: 삽화, 이름, 남은 양과 −/+만 남긴다. */
+.view-toggle {
+  margin-left: auto;
+}
+@media (min-width: 541px) {
+  .quick .view-toggle {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .compact.grid {
+    display: block;
+    border: 1px solid #e3e9e6;
+    border-radius: 16px;
+    background: white;
+    overflow: hidden;
+  }
+  .compact article {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 8px 0 12px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .compact article + article {
+    border-top: 1px solid #edf1ef;
+  }
+  .compact .side,
+  .compact .meta,
+  .compact .food-tags,
+  .compact .low-stock > :not(svg),
+  .compact .quantity > span,
+  .compact .quantity small,
+  .compact .steps button:nth-child(n + 3) {
+    display: none;
+  }
+  .compact .top {
+    flex: 1;
+    min-width: 0;
+  }
+  .compact .info {
+    gap: 10px;
+    min-height: 44px;
+  }
+  .compact .food {
+    width: 28px;
+    height: 28px;
+    font-size: 22px;
+  }
+  .compact .desc b {
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .compact .low-stock {
+    width: auto;
+    margin: 0;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  /* 태그가 있는 카드의 위 여백(menu.css)까지 없앤다. */
+  .grid.compact article .amount {
+    flex-shrink: 0;
+    gap: 2px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  /* 버튼 두 개를 남은 양의 양쪽에 놓는다. */
+  .compact .steps {
+    display: contents;
+  }
+  .compact .steps button {
+    order: 1;
+    width: 36px;
+    height: 36px;
+  }
+  .compact .steps button:first-child {
+    order: -1;
+  }
+  .compact .quantity {
+    min-width: 58px;
+    max-width: 104px;
+    min-height: 36px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .compact .quantity:only-child {
+    margin-right: 38px;
+  }
+  .compact .quantity strong {
+    font-size: 15px;
+  }
+}

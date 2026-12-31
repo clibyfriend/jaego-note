@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Clock3,
   LayoutGrid,
+  List,
   Mic,
   Package,
   PackageOpen,
@@ -57,6 +58,7 @@ import { Minimums } from './Minimums'
 import { minimumOf, setMinimum, shortages } from './minimum'
 import { register, removeItem, sameItems, type Draft } from './stock'
 import { withObject } from './text'
+import { saveCompact, savedCompact } from './view'
 import {
   combine,
   isEmpty,
@@ -153,6 +155,13 @@ function App({ account }: { account: Account }) {
   )
   const [menu, setMenu] = useState('')
   const [only, showOnly] = useState<'' | '즐겨찾기' | '재고 부족'>('')
+  /** 휴대폰 폭에서만 쓰는 한 줄로 보기 */
+  const [compact, setCompact] = useState(savedCompact)
+  function toggleCompact() {
+    setCompact(!compact)
+    saveCompact(!compact)
+    setMenu('')
+  }
   const [toast, setToast] = useState<Toast | null>(null)
   const timer = useRef<number>(0)
   // 알림의 버튼처럼 나중에 누르는 동작도 항상 최신 목록을 기준으로 바꾼다.
@@ -635,6 +644,9 @@ function App({ account }: { account: Account }) {
                   최소 수량
                 </button>
               )}
+              <button className="view-toggle" aria-pressed={compact} onClick={toggleCompact}>
+                <List size={16} />한 줄로
+              </button>
             </div>
             <TagFilter items={items} value={tag} select={setTag} />
             {filter !== '전체 물품' && (
@@ -642,7 +654,7 @@ function App({ account }: { account: Account }) {
                 {filter} {visible.length}개 <X size={15} />
               </button>
             )}
-            <section className="grid" aria-label="보관 물품">
+            <section className={compact ? 'grid compact' : 'grid'} aria-label="보관 물품">
               {visible.map((item) => (
                 <ItemCard
                   key={item.id}
