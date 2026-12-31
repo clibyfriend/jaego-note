@@ -643,3 +643,83 @@ form.more-input {
     font-size: 15px;
   }
 }
+
+/* 사용법 안내 */
+.guide-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 118px;
+  border-radius: 16px;
+  background: #e9f6f0;
+  color: var(--green);
+}
+.guide-picture .badge {
+  margin: 0;
+}
+.guide-pill,
+.guide-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--green);
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+}
+.guide-pill.dark {
+  background: #203f38;
+}
+.guide-row {
+  gap: 8px;
+  height: 50px;
+  background: white;
+  color: #243b35;
+}
+.guide-row .food {
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+}
+.guide-row b {
+  margin-right: 22px;
+}
+.guide-row i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #dce4e0;
+  border-radius: 9px;
+}
+.usage-guide h3 {
+  margin: 4px 0 8px;
+  font-size: 19px;
+}
+.usage-guide p {
+  margin-top: 6px;
+  color: #53605e;
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.usage-guide .guide-count {
+  margin-top: 16px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+}
+/* 단계마다 글 길이가 달라도 버튼 자리가 움직이지 않게 한다. */
+.usage-guide > div:first-child {
+  min-height: 300px;
+}
+.usage-guide .actions {
+  margin-top: 18px;
+}
+.empty > .secondary {
+  margin-top: 14px;
+}

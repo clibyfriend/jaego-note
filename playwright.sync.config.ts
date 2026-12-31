@@ -7,6 +7,13 @@ export default defineConfig({
     channel: process.env.TEST_BROWSER || 'chrome',
     baseURL: 'http://127.0.0.1:4183',
     timezoneId: 'Asia/Seoul',
+    // 처음 열 때 뜨는 사용법은 tests/guide.spec.ts에서만 확인한다.
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: 'http://127.0.0.1:4183', localStorage: [{ name: 'fridge-note.guide', value: 'seen' }] },
+      ],
+    },
   },
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4183 --strictPort',

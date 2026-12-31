@@ -14,6 +14,7 @@ import {
   type Firestore,
 } from 'firebase/firestore'
 import { add, click, signIn, synced } from './helpers'
+import { seedSamples } from '../tests/helpers'
 
 test('Google 로그인 후 PC와 휴대폰의 변경 사항 공유 및 계정 격리', async ({ browser, page }) => {
   const email = 'sync' + Date.now() + '@example.test'
@@ -22,6 +23,8 @@ test('Google 로그인 후 PC와 휴대폰의 변경 사항 공유 및 계정 �
     isMobile: true,
     hasTouch: true,
   })
+  // 예전에 넣어 둔 예시 물품은 계정에 올리지 않고 이 브라우저에만 남긴다.
+  await seedSamples(page)
   await page.goto('/')
   await add(page, '기존 목록')
   await signIn(page, email, true)
@@ -32,6 +35,7 @@ test('Google 로그인 후 PC와 휴대폰의 변경 사항 공유 및 계정 �
   await expect(page.getByRole('article')).toHaveCount(1)
   await phone.goto('http://127.0.0.1:4183/')
   await signIn(phone, email)
+  await click(phone, '한 줄로') // 큰 카드로 보기
   await expect(phone.getByRole('article', { name: '기존 목록' })).toBeVisible()
   await Promise.all([add(page, '치즈'), add(phone, '사과')])
   for (const p of [page, phone]) await expect(p.getByRole('article')).toHaveCount(3)

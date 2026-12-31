@@ -22,6 +22,7 @@ async function phoneOf(browser: Browser, account: string, create = false) {
   const phone = await browser.newPage(phoneSize)
   await phone.goto(app)
   await signIn(phone, account, create)
+  await click(phone, '한 줄로') // 큰 카드로 보기
   return phone
 }
 

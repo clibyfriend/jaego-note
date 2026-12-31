@@ -70,6 +70,7 @@ import {
   undoSeconds,
   type Operation,
 } from './undo'
+import { UsageGuide, guideSeen, rememberGuide } from './UsageGuide'
 import { FamilyPanel, JoinPanel } from './FamilyPanel'
 import { pendingInvite, roleNames } from './invite'
 import type { SaveProblem } from './save'
@@ -123,6 +124,7 @@ type DialogState =
         | '가족 초대 받기'
         | '여러 물품 적기'
         | '최소 유지 수량 관리'
+        | '사용법 안내'
     }
   | { type: '이미 등록된 물품'; item: Item; minimum?: Limit | null }
   | { type: '같은 물품 하나 더' | '물품 수정' | '물품 삭제' | '소비 완료'; item: Item }
@@ -178,7 +180,10 @@ function App({ account }: { account: Account }) {
     tags: options,
   }
   const hasSamples = items.some((i) => i.sample)
-  const close = () => open(null)
+  const close = () => {
+    if (dialog?.type === '사용법 안내') rememberGuide()
+    open(null)
+  }
 
   useEffect(() => {
     function changePage() {
@@ -215,6 +220,10 @@ function App({ account }: { account: Account }) {
     }
   }, [menu])
 
+  // 이 기기에서 처음 열었고 목록이 비어 있을 때만 사용법을 보여 준다.
+  useEffect(() => {
+    if (ready && canEdit && !items.length && !guideSeen()) open((shown) => shown ?? { type: '사용법 안내' })
+  }, [ready])
   useEffect(() => {
     if (ready) updateAlerts(items, warning)
   }, [ready, items, warning, today])
@@ -681,7 +690,12 @@ function App({ account }: { account: Account }) {
                     전체 물품 보기
                   </button>
                 ) : (
-                  canEdit && <p>물품 추가를 눌러 첫 물품을 등록해 보세요.</p>
+                  <>
+                    {canEdit && <p>물품 추가를 눌러 첫 물품을 등록해 보세요.</p>}
+                    <button className="secondary" onClick={() => open({ type: '사용법 안내' })}>
+                      사용법 보기
+                    </button>
+                  </>
                 )}
               </div>
             )}
@@ -721,6 +735,19 @@ function App({ account }: { account: Account }) {
                 close()
                 reset()
               }}
+            />
+          ) : dialog.type === '사용법 안내' ? (
+            <UsageGuide
+              online={!!(account.session || account.login)}
+              close={close}
+              add={
+                canEdit && !items.length
+                  ? () => {
+                      rememberGuide()
+                      open({ type: '물품 추가' })
+                    }
+                  : undefined
+              }
             />
           ) : dialog.type === '가족과 함께 쓰기' ? (
             <FamilyPanel account={account} login={() => open({ type: '기기 동기화' })} />
@@ -792,6 +819,7 @@ function App({ account }: { account: Account }) {
               role={membership?.role}
               family={() => open({ type: '가족과 함께 쓰기' })}
               account={() => open({ type: '기기 동기화' })}
+              guide={() => open({ type: '사용법 안내' })}
               close={close}
               simple={dialog.type !== '설정'}
               hasSamples={hasSamples}

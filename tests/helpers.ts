@@ -56,3 +56,38 @@ export const hear = (page: Page, text: string) =>
     speech.onresult({ results: [Object.assign([{ transcript }], { isFinal: true })] })
     speech.onend()
   }, text)
+/** 오늘을 기준으로 기한이 서로 다른 물품 12개를 넣는다. 예전에 앱이 처음 보여 주던 예시 물품과 같다. */
+export const seedSamples = (page: Page) =>
+  page.addInitScript(() => {
+    localStorage.setItem('fridge-note.guide', 'seen')
+    if (localStorage.getItem('fridge-note.v1')) return
+    const day = (days: number) => {
+      const date = new Date()
+      date.setDate(date.getDate() + days)
+      return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    }
+    const rows: [string, string, number, number, string][] = [
+      ['우유', '냉장', -1, 400, 'ml'],
+      ['딸기', '냉장', 0, 250, 'g'],
+      ['달걀', '냉장', 2, 7, '개'],
+      ['브로콜리', '냉장', 3, 1, '개'],
+      ['생연어', '냉동', 5, 300, 'g'],
+      ['그릭 요거트', '냉장', 7, 150, 'g'],
+      ['식빵', '실온', 8, 5, '장'],
+      ['당근', '냉장', 10, 2, '개'],
+      ['사과', '실온', 12, 4, '개'],
+      ['체다 치즈', '냉장', 14, 8, '장'],
+      ['닭가슴살', '냉동', 30, 5, '팩'],
+      ['아이스크림', '냉동', 60, 2, '개'],
+    ]
+    const items = rows.map(([name, space, days, amount, unit], i) => ({
+      id: 'example' + i,
+      name,
+      space,
+      expiry: day(days),
+      amount,
+      unit,
+      sample: true,
+    }))
+    localStorage.setItem('fridge-note.v1', JSON.stringify({ title: '우리집 재고', warning: 3, items }))
+  })

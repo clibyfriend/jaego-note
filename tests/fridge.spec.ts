@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { seedSamples } from './helpers'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 
@@ -11,6 +12,7 @@ const clearSamples = async (page: Page) => {
 
 test('기한 계산, 필터, 검색과 정렬', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-31T14:59:40Z') })
+  await seedSamples(page)
   await page.goto('/')
   const items = page.getByRole('article')
   await expect(items).toHaveCount(12)
@@ -43,6 +45,7 @@ test('외부 파일 없이 모바일 크기에서 추가, 수정, 저장, 삭제
   await page.setViewportSize({ width: 360, height: 760 })
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))
+  await seedSamples(page)
   await page.goto(pathToFileURL('dist/FridgeNote.html').href)
   await click(page, '한 줄로') // 큰 카드로 보기
   await click(page, '물품 추가')
@@ -83,6 +86,7 @@ test('외부 파일 없이 모바일 크기에서 추가, 수정, 저장, 삭제
 })
 
 test('소비 완료, 삭제 및 백업 검증', async ({ page }) => {
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '브로콜리 줄이기')
   await click(page, '소비 완료')
@@ -111,6 +115,7 @@ test('소비 완료, 삭제 및 백업 검증', async ({ page }) => {
 })
 
 test('좁은 화면에서 가로 스크롤 없이 사용', async ({ page }) => {
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '물품 추가')
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
@@ -121,6 +126,7 @@ test('좁은 화면에서 가로 스크롤 없이 사용', async ({ page }) => {
 })
 
 test('전체 용량이 있는 예전 백업을 불러와 남은 양만 표시', async ({ page }) => {
+  await seedSamples(page)
   await page.goto('/')
   await expect(page).toHaveTitle('우리집 재고 노트')
   const base = { space: '냉장', unit: 'g', amount: 100 }

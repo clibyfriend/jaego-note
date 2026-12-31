@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { seedSamples } from './helpers'
 import { pathToFileURL } from 'node:url'
 
 const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
@@ -46,6 +47,7 @@ const result = (page: Page) => page.getByRole('region', { name: '바뀔 내용' 
 test('음성으로 다섯 가지 동작을 확인한 뒤 적용', async ({ page }) => {
   await mockSpeech(page)
   await page.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'))
+  await seedSamples(page)
   await page.goto('/')
   const card = (name: string) => page.getByRole('article', { name, exact: true })
 
@@ -101,6 +103,7 @@ test('음성으로 다섯 가지 동작을 확인한 뒤 적용', async ({ page 
 
 test('잘못 들은 말을 고치고 여러 물품 중에서 고르기', async ({ page }) => {
   await mockSpeech(page)
+  await seedSamples(page)
   await page.goto('/')
   const apply = page.getByRole('button', { name: '적용', exact: true })
   await say(page, '당귤 한 개 썼어')
@@ -125,6 +128,7 @@ test('잘못 들은 말을 고치고 여러 물품 중에서 고르기', async (
 
 test('물품 추가 화면에서 음성으로 추가', async ({ page }) => {
   await mockSpeech(page)
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '달걀 수정')
   await expect(page.getByRole('button', { name: '음성으로 추가', exact: true })).toHaveCount(0)
@@ -156,6 +160,7 @@ test('듣기 시작과 끝에만 알림음 내기', async ({ page }) => {
     page.evaluate((name) => {
       ;(window as unknown as { speech: Record<string, () => void> }).speech[name]()
     }, event)
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '음성으로 추가·수정')
   expect(await tones()).toEqual([])
@@ -176,6 +181,7 @@ test('듣기 시작과 끝에만 알림음 내기', async ({ page }) => {
 test('마이크 권한 안내, 취소와 지원하지 않는 환경', async ({ page, browser }) => {
   await mockSpeech(page)
   await page.setViewportSize({ width: 320, height: 700 })
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '음성으로 추가·수정')
   await page.evaluate(() => {
@@ -235,6 +241,7 @@ test('비슷한 이름은 새 물품으로 먼저 권하고 보관 장소를 직
 
 test('다르게 들린 후보로 바꾸기', async ({ page }) => {
   await mockSpeech(page)
+  await seedSamples(page)
   await page.goto('/')
   const hearOptions = (options: string[]) =>
     page.evaluate((list) => {

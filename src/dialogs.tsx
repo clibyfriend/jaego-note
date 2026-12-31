@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  CircleHelp,
   X,
   Refrigerator,
   Snowflake,
@@ -433,11 +434,13 @@ export function Preferences({
   hasSamples,
   replace,
   family,
+  guide,
   role,
 }: Closable & {
   /** 가족 냉장고에 참여 중일 때의 내 권한 */
   role?: Role
   family: () => void
+  guide: () => void
   cloud: boolean
   account: () => void
   replace: (data: Inventory) => void
@@ -508,6 +511,10 @@ export function Preferences({
           <button type="button" className="secondary family-open" onClick={family}>
             <Users size={17} />
             {role ? '함께 쓰는 가족 재고' : '가족과 함께 쓰기'}
+          </button>
+          <button type="button" className="secondary family-open" onClick={guide}>
+            <CircleHelp size={17} />
+            사용법 보기
           </button>
           <p className="hint">
             {cloud

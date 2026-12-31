@@ -35,6 +35,7 @@ export type Item = {
   uncounted?: boolean
   tags?: string[]
   favorite?: boolean
+  /** 예전에 처음 열면 넣어 두던 예시 물품. 새로 만들지 않는다. */
   sample?: boolean
 } & (
   | { expiry: string; purchaseDate?: never; purchaseYear?: never }
@@ -159,36 +160,6 @@ export function byPurchase(a: Item, b: Item) {
   const bought = (item: Item) => item.purchaseDate ?? String(item.purchaseYear ?? '9999')
   return bought(a).localeCompare(bought(b))
 }
-export const samples = (): Inventory => {
-  const rows: [string, Space, number, number, Unit][] = [
-    ['우유', '냉장', -1, 400, 'ml'],
-    ['딸기', '냉장', 0, 250, 'g'],
-    ['달걀', '냉장', 2, 7, '개'],
-    ['브로콜리', '냉장', 3, 1, '개'],
-    ['생연어', '냉동', 5, 300, 'g'],
-    ['그릭 요거트', '냉장', 7, 150, 'g'],
-    ['식빵', '실온', 8, 5, '장'],
-    ['당근', '냉장', 10, 2, '개'],
-    ['사과', '실온', 12, 4, '개'],
-    ['체다 치즈', '냉장', 14, 8, '장'],
-    ['닭가슴살', '냉동', 30, 5, '팩'],
-    ['아이스크림', '냉동', 60, 2, '개'],
-  ]
-  return {
-    title: '우리집 재고',
-    warning: 3,
-    items: rows.map(([name, space, days, amount, unit], i) => ({
-      id: 'example' + i,
-      name,
-      space,
-      expiry: day(days),
-      amount,
-      unit,
-      sample: true,
-    })),
-  }
-}
-
 export const validDate = (s: unknown) =>
   typeof s === 'string' &&
   /^\d{4}-\d\d-\d\d$/.test(s) &&
@@ -287,5 +258,5 @@ export function load(): Inventory {
   } catch {
     /* Saving will present a warning if browser storage is unavailable. */
   }
-  return samples()
+  return { title: '우리집 재고', warning: 3, items: [] }
 }

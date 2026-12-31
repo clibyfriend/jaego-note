@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
+import { seedSamples } from './helpers'
 const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 test('구매일만 등록하고 날짜 표시 전환', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-27T12:00:00+09:00'))
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '물품 추가')
   await page.getByLabel('물품 이름').fill('된장')
@@ -57,6 +59,7 @@ test('연도만 등록된 예전 물품을 유지하고 구매일로 전환', as
   await expect(item).toContainText('2024.08.09 구매')
 })
 test('날짜 표시를 사용하지 않는 물품', async ({ page }) => {
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '물품 추가')
   await page.getByLabel('물품 이름').fill('소금')
@@ -82,6 +85,7 @@ test('날짜 표시를 사용하지 않는 물품', async ({ page }) => {
   await expect(page.getByRole('button', { name: '사용 안 함' })).toHaveAttribute('aria-pressed', 'true')
 })
 test('여러 태그를 붙이고 검색, 필터 및 재사용', async ({ page }) => {
+  await seedSamples(page)
   await page.goto('/')
   await click(page, '물품 추가')
   await page.getByLabel('물품 이름').fill('칠리 소스')
@@ -110,6 +114,7 @@ test('여러 태그를 붙이고 검색, 필터 및 재사용', async ({ page })
 test('임박 재료와 기한 경과 물품 구분, 요청문 복사와 AI 앱 열기', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await context.route(/^https:\/\/(chatgpt\.com|claude\.ai|gemini\.google\.com)\//, (route) => route.fulfill({ body: 'test' }))
+  await seedSamples(page)
   await page.goto('/#menu')
   const list = page.locator('.ingredient-grid')
   const text = page.getByLabel('요청문 미리보기')
@@ -187,6 +192,7 @@ test('요청문이 길면 주소에 넣지 않고 붙여넣기 안내', async ({
 })
 test('다른 태그를 보고 있어도 선택한 재료를 확인하고 빼기', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
+  await seedSamples(page)
   await page.goto('/#menu')
   const list = page.locator('.ingredient-grid')
   const chosen = page.getByRole('group', { name: '선택한 재료' })
@@ -213,6 +219,7 @@ test('좁은 화면 및 클립보드 차단 시 직접 복사', async ({ page })
     Object.defineProperty(navigator, 'clipboard', { value: undefined })
     document.execCommand = () => false
   })
+  await seedSamples(page)
   await page.goto('/#menu')
   await page.locator('.ingredient-grid').getByText('브로콜리').click()
   await click(page, '복사하고 ChatGPT 열기')
