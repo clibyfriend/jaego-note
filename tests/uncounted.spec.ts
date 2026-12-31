@@ -4,7 +4,7 @@ import { shortages } from '../src/minimum'
 import { mergeAmount } from '../src/stock'
 import { parseVoice, resolveVoice } from '../src/voice'
 import { parseList } from '../src/voiceList'
-import { card, click, expectNoOverflow, saved, seed, undoToast } from './helpers'
+import { card, click, expectNoOverflow, saved, seed, undoLast } from './helpers'
 
 const salt = { id: 'salt', name: '소금', space: '실온', amount: 1, unit: '개', uncounted: true } as Item
 const today = '2026-12-28'
@@ -71,7 +71,7 @@ test('수량 없이 등록하고 수량을 적은 물품으로 바꾸기', async
   await click(page, '저장하기')
   await expect(card(page, '소금')).toContainText('3 개')
   expect((await saved(page)).items[0].uncounted).toBeUndefined()
-  await undoToast(page)
+  await undoLast(page)
   await expect(card(page, '소금')).toContainText('있음')
 })
 

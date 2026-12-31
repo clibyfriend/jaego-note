@@ -45,7 +45,7 @@ test('Google 로그인 후 PC와 휴대폰의 변경 사항 공유 및 계정 �
   await click(phone, '소비 완료')
   await click(phone, '소비 완료')
   await expect(page.getByRole('article', { name: '사과' })).toHaveCount(0)
-  await phone.locator('.toast').getByRole('button', { name: '실행 취소' }).click()
+  await phone.getByRole('button', { name: '최근 작업 되돌리기' }).click()
   await expect(page.getByRole('article', { name: '사과' })).toBeVisible()
   await expect(phone.getByRole('article', { name: '사과' })).toBeVisible()
   await click(phone, '치즈 수정')

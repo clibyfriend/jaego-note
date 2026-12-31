@@ -170,34 +170,6 @@ nav .lucide {
   font-weight: 700;
 }
 
-/* 알림 */
-.toast.with-actions {
-  pointer-events: auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  padding: 11px 12px 11px 18px;
-}
-.toast.with-actions > span {
-  flex: 1 1 auto;
-  max-width: calc(100% - 28px);
-}
-.toast-actions {
-  display: flex;
-  gap: 6px;
-}
-.toast-actions button {
-  min-height: 36px;
-  padding: 0 13px;
-  border-radius: 9px;
-  background: #ffffff24;
-  color: #b9f3dc;
-  font-size: 14px;
-  font-weight: 700;
-}
-.toast-actions button:hover {
-  background: #ffffff3b;
-}
-
 /* 중복 등록 안내 */
 .duplicate-dialog {
   display: grid;
@@ -482,10 +454,6 @@ form.more-input {
   .actions.stick {
     margin: 5px -20px -20px;
     padding: 11px 20px 15px;
-  }
-  .toast.with-actions {
-    width: 92%;
-    max-width: none;
   }
 }
 @media (max-width: 375px) {

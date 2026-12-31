@@ -4,7 +4,7 @@ import type { Inventory } from '../src/inventory'
 export const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 export const card = (page: Page, name: string) => page.getByRole('article', { name, exact: true })
 export const toast = (page: Page) => page.locator('.toast')
-export const undoToast = (page: Page) => toast(page).getByRole('button', { name: '실행 취소' }).click()
+export const undoLast = (page: Page) => page.getByRole('button', { name: '최근 작업 되돌리기' }).click()
 /** 처음 열 때만 정해 둔 목록을 넣는다. 새로고침하면 앱이 저장한 내용을 그대로 쓴다. */
 export const seed = (page: Page, items: object[], more: object = {}) =>
   page.addInitScript(

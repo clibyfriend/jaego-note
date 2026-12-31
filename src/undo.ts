@@ -8,8 +8,8 @@ import { withObject } from './text'
 
 /** 되돌릴 수 있는 작업 수 */
 export const maxOperations = 10
-/** 알림을 보여 주는 시간. 이 안에 같은 물품의 양을 이어서 바꾸면 한 작업으로 묶는다. */
-export const undoSeconds = 7
+/** 이 시간 안에 같은 물품의 양을 이어서 바꾸면 한 작업으로 묶는다. */
+export const combineSeconds = 7
 
 type Entity = Item | Minimum
 const lists = ['items', 'minimums'] as const
@@ -66,7 +66,7 @@ export const isEmpty = (op: Operation) => !op.patches.length
 
 /** 이어서 누른 수량 버튼을 한 작업으로 합친다. 그사이 다른 곳에서 바뀌었으면 합치지 않는다. */
 export function combine(last: Operation | undefined, op: Operation): Operation | undefined {
-  if (!last?.step || last.step !== op.step || op.time - last.time > undoSeconds * 1000) return
+  if (!last?.step || last.step !== op.step || op.time - last.time > combineSeconds * 1000) return
   const [a, b] = [last.patches[0], op.patches[0]]
   if (!a?.before || !b?.after || !same(a.after?.value, b.before?.value)) return
   const [before, after] = [a.before.value as Item, b.after.value as Item]

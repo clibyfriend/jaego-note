@@ -67,7 +67,6 @@ import {
   revert,
   same,
   stepLabel,
-  undoSeconds,
   type Operation,
 } from './undo'
 import { UsageGuide, guideSeen, rememberGuide } from './UsageGuide'
@@ -100,8 +99,6 @@ function currentPage(): Tab {
   const name = location.hash.slice(1)
   return name in pages ? (name as Tab) : 'fridge'
 }
-type Action = { label: string; run: () => void }
-type Toast = { text: string; actions: Action[] }
 const plainSeconds = 2.4
 const noticeSeconds = 6
 const problems: Record<SaveProblem, string> = {
@@ -164,7 +161,7 @@ function App({ account }: { account: Account }) {
     saveCompact(!compact)
     setMenu('')
   }
-  const [toast, setToast] = useState<Toast | null>(null)
+  const [toast, setToast] = useState('')
   const timer = useRef<number>(0)
   // 알림의 버튼처럼 나중에 누르는 동작도 항상 최신 목록을 기준으로 바꾼다.
   const live = useRef(data)
@@ -228,10 +225,10 @@ function App({ account }: { account: Account }) {
     if (ready) updateAlerts(items, warning)
   }, [ready, items, warning, today])
 
-  function notify(text: string, actions: Action[] = [], seconds = plainSeconds) {
-    setToast({ text, actions })
+  function notify(text: string, seconds = plainSeconds) {
+    setToast(text)
     clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setToast(null), (actions.length ? undoSeconds : seconds) * 1000)
+    timer.current = window.setTimeout(() => setToast(''), seconds * 1000)
   }
   function reset() {
     chooseSection('전체')
@@ -248,12 +245,14 @@ function App({ account }: { account: Account }) {
     /** 양만 바꾼 물품의 ID. 이어서 누르면 한 작업으로 묶는다. */
     step?: string
     relative?: boolean
+    /** 화면에서 바로 보이는 변경이면 알림을 띄우지 않는다. */
+    quiet?: boolean
   }
   /** 목록을 바꾸고 되돌릴 수 있게 기록한다. */
   function commit(
     change: (latest: Inventory) => Inventory,
     label: string,
-    { step, relative = !!step }: Options = {},
+    { step, relative = !!step, quiet }: Options = {},
   ) {
     const before = live.current
     const after = change(before)
@@ -272,11 +271,12 @@ function App({ account }: { account: Account }) {
     const shown = merged ?? op
     if (isEmpty(shown)) {
       setOperations(others)
-      setToast(null)
+      setToast('')
       return
     }
     setOperations([...others, shown])
-    notify(shown.label, [{ label: '실행 취소', run: undo }])
+    if (quiet) setToast('')
+    else notify(shown.label)
   }
   async function undo() {
     const op = operations.current.at(-1)
@@ -288,7 +288,6 @@ function App({ account }: { account: Account }) {
       drop()
       notify(
         `${name ? `‘${name}’의 내용이` : '내용이'} 그 뒤에 바뀌어 되돌리지 않았어요. 지금 내용을 확인해 주세요.`,
-        [],
         noticeSeconds,
       )
     }
@@ -301,7 +300,7 @@ function App({ account }: { account: Account }) {
       const problem = await save(before, result.data, { checked: true, undo: true })
       setUndoing(false)
       if (problem === 'conflict') return clash()
-      if (problem) return notify(problems[problem].replace('저장하지', '되돌리지'), [], noticeSeconds)
+      if (problem) return notify(problems[problem].replace('저장하지', '되돌리지'), noticeSeconds)
       drop()
     }
     notify('되돌렸어요 · ' + op.label)
@@ -312,18 +311,18 @@ function App({ account }: { account: Account }) {
     void save(live.current, next)
   }
 
-  function step(item: Item, amount: number) {
+  function step(item: Item, amount: number, quiet = false) {
     const changed = { ...item, amount }
     const change = (latest: Inventory) => ({
       ...latest,
       items: latest.items.map((i) => (i.id === item.id ? changed : i)),
     })
-    commit(change, stepLabel(item, changed), { step: item.id })
+    commit(change, stepLabel(item, changed), { step: item.id, quiet })
   }
   function adjust(item: Item, change: number) {
     const amount = Math.min(maxAmount(item.unit), +(item.amount + change).toFixed(3))
     if (amount <= 0) return open({ type: '소비 완료', item })
-    step(item, amount)
+    step(item, amount, true)
   }
   function toggleFavorite({ id, name }: Item) {
     const on = !live.current.items.find((i) => i.id === id)?.favorite
@@ -385,7 +384,7 @@ function App({ account }: { account: Account }) {
         before,
       )
     )
-      return notify('다른 기기에서 변경된 물품이에요. 최신 내용을 확인하고 다시 수정해 주세요.', [], noticeSeconds)
+      return notify('다른 기기에서 변경된 물품이에요. 최신 내용을 확인하고 다시 수정해 주세요.', noticeSeconds)
     commit((latest) => {
       let next: Inventory = {
         ...rememberTags(latest, item),
@@ -871,23 +870,8 @@ function App({ account }: { account: Account }) {
         </Dialog>
       )}
       {toast && (
-        <div className={'toast' + (toast.actions.length ? ' with-actions' : '')} role="status">
-          <Check size={17} /> <span>{toast.text}</span>
-          {toast.actions.length > 0 && (
-            <div className="toast-actions">
-              {toast.actions.map(({ label, run }) => (
-                <button
-                  key={label}
-                  onClick={() => {
-                    setToast(null)
-                    run()
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="toast" role="status">
+          <Check size={17} /> <span>{toast}</span>
         </div>
       )}
     </>

@@ -44,6 +44,7 @@ for (const width of [320, 360, 390, 412, 768, 1280])
       await expectNoOverflow(page)
     }
     await click(page, '우유 줄이기')
+    await click(page, '우유 즐겨찾기')
     await expect(page.locator('.toast')).toBeVisible()
     await expectNoOverflow(page)
     await expectApart(page, '.toast', '.voice-button')

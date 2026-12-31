@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, click, saved, seed, undoToast } from './helpers'
+import { card, click, saved, seed, undoLast } from './helpers'
 
 const milk = { id: 'm', name: '우유', space: '냉장', amount: 700, unit: 'ml', packSize: 1000, expiry: '2099-01-05', tags: ['유제품', '간식'] }
 const ham = { id: 'h', name: '햄', space: '냉장', amount: 2, unit: '팩' }
@@ -30,7 +30,7 @@ test('같은 이름은 합치거나 새로 등록하거나 취소한다', async 
   await click(page, '기존 물품에 수량 추가')
   await expect(card(page, '우유')).toHaveCount(1)
   expect((await saved(page)).items.find((i) => i.id === 'm')).toEqual({ ...milk, amount: 1700 })
-  await undoToast(page)
+  await undoLast(page)
   await expect.poll(async () => (await saved(page)).items).toEqual([milk, ham, kimchi])
 
   // 비슷하지만 다른 이름은 안내하지 않는다.

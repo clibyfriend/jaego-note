@@ -41,7 +41,7 @@ test('다른 기기의 변경을 덮어쓰지 않고 되돌린다', async ({ bro
   await expect(card(phone, '두부')).toHaveCount(0)
   await click(phone, '사과 줄이기')
   await expect(card(page, '사과')).toContainText('남은 양 9 개')
-  await toast(page).getByRole('button', { name: '실행 취소' }).click()
+  await page.getByRole('button', { name: '최근 작업 되돌리기' }).click()
   await expect(card(phone, '두부')).toContainText('남은 양 10 개')
   await expect(card(phone, '사과')).toContainText('남은 양 9 개')
 
@@ -50,7 +50,7 @@ test('다른 기기의 변경을 덮어쓰지 않고 되돌린다', async ({ bro
   await expect(phone.getByRole('button', { name: '두부 즐겨찾기' })).toHaveAttribute('aria-pressed', 'true')
   await click(phone, '두부 줄이기')
   await expect(card(page, '두부')).toContainText('남은 양 9 개')
-  await toast(page).getByRole('button', { name: '실행 취소' }).click()
+  await page.getByRole('button', { name: '최근 작업 되돌리기' }).click()
   await expect(toast(page)).toContainText('되돌리지 않았어요')
   await expect(phone.getByRole('button', { name: '두부 즐겨찾기' })).toHaveAttribute('aria-pressed', 'true')
   // 양만 바꾼 작업은 다른 기기의 다른 물품과 함께 합쳐 되돌린다.

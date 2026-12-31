@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { readBackup, type Inventory, type Item } from '../src/inventory'
 import { register, removeItem } from '../src/stock'
 import { combine, operation, revert } from '../src/undo'
-import { card, click, expectNoOverflow, saved, seed, toast, undoToast } from './helpers'
+import { card, click, expectNoOverflow, saved, seed, toast, undoLast } from './helpers'
 
 const egg = {
   ...{ id: 'egg', name: '달걀', space: '냉장', amount: 10, unit: '개' },
@@ -92,7 +92,7 @@ test('즐겨찾기를 앞에 모으고 필터로 보고 새로고침 뒤에도 �
   await expect(page.getByRole('button', { name: '우유 즐겨찾기' })).toHaveAttribute('aria-pressed', 'true')
   await click(page, '우유 즐겨찾기')
   await expect.poll(names).toEqual(['세제'])
-  await undoToast(page)
+  await undoLast(page)
   await expect.poll(names).toEqual(['우유', '세제'])
   await expectNoOverflow(page)
 })
@@ -106,17 +106,20 @@ test('여러 작업을 순서대로 되돌리기', async ({ page }) => {
   await expect(undo).toBeDisabled()
   const before = await saved(page)
   for (let i = 0; i < 4; i++) await click(page, '우유 줄이기')
-  await expect(toast(page)).toContainText('우유 200ml를 사용했어요.')
+  // 수량 버튼은 화면을 가리는 알림을 띄우지 않는다.
+  await expect(undo).toHaveAttribute('title', '되돌리기 · 우유 200ml를 사용했어요.')
+  await expect(toast(page)).toHaveCount(0)
   await click(page, '달걀 더보기')
   await click(page, '소비 완료')
   await click(page, '소비 완료')
   await expect(toast(page)).toContainText('달걀을 모두 사용했어요.')
+  await expect(toast(page).getByRole('button')).toHaveCount(0)
   await expectNoOverflow(page)
   await click(page, '우유 더보기')
   await click(page, '물품 삭제')
   await click(page, '물품 삭제')
   await expect(page.getByRole('article')).toHaveCount(0)
-  await undoToast(page)
+  await undoLast(page)
   await expect(card(page, '우유')).toContainText('1통')
   await undo.click()
   await expect(card(page, '달걀')).toContainText('#아침')
@@ -135,7 +138,7 @@ test('추가와 수정, 소비 완료를 되돌리고 최대 10개까지 기억'
   await click(page, '사용 안 함')
   await click(page, '추가하기')
   await expect(card(page, '두부')).toBeVisible()
-  await undoToast(page)
+  await undoLast(page)
   await expect(card(page, '두부')).toHaveCount(0)
 
   await click(page, '달걀 수정')
@@ -143,7 +146,7 @@ test('추가와 수정, 소비 완료를 되돌리고 최대 10개까지 기억'
   await page.getByLabel('남은 양', { exact: true }).fill('3')
   await click(page, '저장하기')
   await expect(card(page, '달걀')).toContainText('3 개')
-  await undoToast(page)
+  await undoLast(page)
   await expect(card(page, '달걀')).toContainText('2099.01.05')
   await expect(card(page, '달걀')).toContainText('10 개')
 
@@ -151,7 +154,7 @@ test('추가와 수정, 소비 완료를 되돌리고 최대 10개까지 기억'
   await click(page, '소비 완료')
   await click(page, '소비 완료')
   await expect(card(page, '달걀')).toHaveCount(0)
-  await undoToast(page)
+  await undoLast(page)
   await expect(card(page, '달걀')).toContainText('10 개')
 
   for (let i = 0; i < 12; i++) await click(page, '달걀 즐겨찾기')

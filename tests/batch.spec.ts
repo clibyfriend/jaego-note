@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, click, expectNoOverflow, hear, mockSpeech, saved, seed, undoToast } from './helpers'
+import { card, click, expectNoOverflow, hear, mockSpeech, saved, seed, undoLast } from './helpers'
 
 const rows = (page: Page) => page.locator('.draft-list > li')
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByLabel(name + ' 선택', { exact: true }) })
@@ -42,7 +42,7 @@ test('연속 음성 등록은 확인하고 고른 물품만 한 번에 등록한
     ['두부', 2, '모', undefined],
     ['우유', 2, '통', '2099-03-01'],
   ])
-  await undoToast(page)
+  await undoLast(page)
   await expect(card(page, '우유')).toHaveCount(0)
   expect((await saved(page)).items.map((i) => [i.name, i.amount])).toEqual([['두부', 1]])
 })
