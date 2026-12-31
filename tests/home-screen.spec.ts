@@ -80,3 +80,12 @@ test.describe('카카오톡', () => {
     await expect(guide(page)).toContainText('다른 브라우저로 열기')
   })
 })
+
+test('iPhone 홈 화면 아이콘을 180px PNG로 제공하기', async ({ page }) => {
+  await page.goto('/')
+  const href = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  const response = await page.request.get(new URL(href!, page.url()).href)
+  expect(response.headers()['content-type']).toBe('image/png')
+  const png = await response.body()
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([180, 180])
+})

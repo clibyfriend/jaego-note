@@ -19,6 +19,7 @@ const portable = html
   .replace('</head>', () => '<!--\n' + notices + '\n-->\n</head>')
   .replace(/<script [^>]+><\/script>/, '')
   .replace(/<link [^>]*rel="manifest"[^>]*>/, '')
+  .replace(/<link [^>]*rel="apple-touch-icon"[^>]*>/, '')
   .replace(/<link [^>]+\.css"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(
     '</body>',
