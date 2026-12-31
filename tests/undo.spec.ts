@@ -73,6 +73,7 @@ test('즐겨찾기를 앞에 모으고 필터로 보고 새로고침 뒤에도 �
   const soap = { id: 's', name: '세제', space: '생활용품', amount: 1, unit: '통' }
   await seed(page, [{ ...egg, expiry: '2099-01-01' }, { ...milk, expiry: '2099-01-02' }, soap])
   await page.goto('/')
+  await click(page, '한 줄로') // 큰 카드로 보기
   const names = () => page.getByRole('article').evaluateAll((all) => all.map((el) => el.ariaLabel))
   expect(await names()).toEqual(['달걀', '우유', '세제'])
   await click(page, '세제 즐겨찾기')
@@ -100,6 +101,7 @@ test('여러 작업을 순서대로 되돌리기', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 760 })
   await seed(page, [egg, milk])
   await page.goto('/')
+  await click(page, '한 줄로') // 큰 카드로 보기
   const undo = page.getByRole('button', { name: '최근 작업 되돌리기' })
   await expect(undo).toBeDisabled()
   const before = await saved(page)

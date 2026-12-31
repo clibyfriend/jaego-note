@@ -44,6 +44,7 @@ test('외부 파일 없이 모바일 크기에서 추가, 수정, 저장, 삭제
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))
   await page.goto(pathToFileURL('dist/FridgeNote.html').href)
+  await click(page, '한 줄로') // 큰 카드로 보기
   await click(page, '물품 추가')
   await page.getByLabel('물품 이름').fill('검은콩 두유')
   await click(page, '+7일')

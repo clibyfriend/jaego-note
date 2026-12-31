@@ -38,6 +38,11 @@ for (const width of [320, 360, 390, 412, 768, 1280])
     await seed(page, items, more)
     await page.goto('/')
     await expectNoOverflow(page)
+    if (width <= 540) {
+      // 한 줄로 보기를 확인한 뒤 큰 카드로 바꿔 이어서 확인한다.
+      await click(page, '한 줄로')
+      await expectNoOverflow(page)
+    }
     await click(page, '우유 줄이기')
     await expect(page.locator('.toast')).toBeVisible()
     await expectNoOverflow(page)

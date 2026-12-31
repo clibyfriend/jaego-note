@@ -56,6 +56,7 @@ test('한 통 용량 등록, 한 통 더하기, 같은 물품 하나 더', async
   await page.setViewportSize({ width: 360, height: 760 })
   await seed(page, [])
   await page.goto('/')
+  await click(page, '한 줄로') // 큰 카드로 보기
   await click(page, '물품 추가')
   await page.getByLabel('물품 이름').fill('우유')
   await click(page, '+3일')
