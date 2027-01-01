@@ -56,7 +56,7 @@ nav .lucide {
     gap: 22px;
   }
 }
-/* 좁은 화면에서는 탭을 둘째 줄로 내려 네 칸을 같은 너비로 쓴다. */
+/* 좁은 화면에서는 탭을 둘째 줄로 내려 세 칸을 같은 너비로 쓴다. */
 @media (max-width: 870px) {
   .bar {
     flex-wrap: wrap;
@@ -69,7 +69,7 @@ nav .lucide {
   .bar nav {
     order: 9;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 0;
     width: 100%;
     height: 50px;
@@ -690,4 +690,171 @@ form.more-input {
 }
 .empty > .secondary {
   margin-top: 14px;
+}
+
+/* 소비 기록 */
+.record {
+  display: flex;
+  align-items: center;
+}
+.history-title {
+  margin: 12px 0 28px;
+}
+.usage {
+  margin-bottom: 20px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+}
+.usage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.usage h2,
+.record-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.record-title {
+  margin: 30px 0 14px;
+}
+.usage h3 {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.usage ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.usage li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf2f0;
+  font-size: 15px;
+}
+.usage li:last-child {
+  border-bottom: 0;
+}
+.usage-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.usage-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.usage-counts b {
+  color: #243b35;
+}
+.usage-counts .wasted b {
+  color: var(--red);
+}
+.usage li:has(.usage-remove) {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 4px 0;
+}
+.usage li:has(.usage-remove) .usage-counts {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.usage-remove {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+}
+.usage-months {
+  display: flex;
+  gap: 6px;
+}
+.usage-months button {
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: white;
+  color: #53605e;
+  font-size: 14px;
+}
+.usage-months button[aria-pressed='true'] {
+  background: #d7f3e8;
+  border-color: #8bcab8;
+  color: var(--green);
+}
+.usage-note {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.record {
+  margin-bottom: 14px;
+  gap: 17px;
+  padding: 14px 22px;
+}
+.record .secondary {
+  height: 38px;
+}
+.record-text {
+  margin-right: auto;
+  min-width: 0;
+}
+.record-text b {
+  display: inline;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+}
+.record-text p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 7px;
+}
+.record .badge {
+  margin: 0 0 0 6px;
+  vertical-align: 2px;
+}
+@media (max-width: 710px) {
+  .record {
+    padding: 14px;
+    gap: 10px;
+  }
+  .record .food {
+    width: 42px;
+    height: 42px;
+  }
+  .record .secondary {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .record {
+    gap: 7px;
+  }
+  .record .food {
+    display: none;
+  }
+  .record-text b {
+    font-size: 16px;
+  }
+  .record-text p {
+    font-size: 13px;
+  }
 }

@@ -45,7 +45,7 @@ export type VoiceCommand =
     }
 export type VoiceChange =
   | { type: 'problem'; message: string }
-  | { type: 'update'; item: Item; step: boolean }
+  | { type: 'update'; item: Item; step: boolean; event?: '소비 완료' | '폐기' }
   | { type: 'finish'; item: Item; event: '소비 완료' | '폐기' }
 
 const problem = (message: string) => ({ type: 'problem', message }) as const
@@ -573,7 +573,7 @@ export function resolveVoice(action: VoiceAction, item: Item): VoiceChange {
     if (used <= 0) return problem('양을 다시 말해 주세요.')
     const amount = round(item.amount - used)
     if (amount <= 0) return { type: 'finish', item, event: action.event }
-    return { type: 'update', item: { ...item, amount }, step: true }
+    return { type: 'update', item: { ...item, amount }, step: true, event: action.event }
   }
   const converted = item.uncounted ? null : convert(action, item)
   const unit = converted === null ? (action.unit ?? '개') : item.unit

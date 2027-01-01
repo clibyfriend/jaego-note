@@ -44,6 +44,19 @@ export type Item = {
   | { purchaseYear: number; expiry?: never; purchaseDate?: never }
   | { expiry?: never; purchaseDate?: never; purchaseYear?: never }
 )
+export type RecordItem = Item & { event: '소비 완료' | '폐기'; date: string }
+/** 한 물품의 하루 집계. 구매·소비·폐기한 양을 물품의 단위로 더한다. */
+export type Usage = {
+  id: string
+  item: string
+  name: string
+  unit: Unit
+  date: string
+  used: number
+  wasted: number
+  bought: number
+  sample?: boolean
+}
 /** 이름마다 하나씩 두는 최소 유지 수량. 물품을 모두 써도 남는다. ID는 `nameKey`다. */
 export type Minimum = {
   id: string
@@ -55,7 +68,10 @@ export type Inventory = {
   title: string
   warning: number
   items: Item[]
+  /** 소비 완료하거나 폐기한 물품. 기록을 없앴던 기간의 목록과 백업에는 없다. */
+  history?: RecordItem[]
   customTags?: string[]
+  usage?: Usage[]
   minimums?: Minimum[]
 }
 /** 같은 물품인지 비교할 이름. 공백과 대소문자, 흔히 섞어 쓰는 말의 차이를 없앤다. */
@@ -94,7 +110,7 @@ export function tagOptions(data: Inventory) {
     new Set([
       ...defaultTags,
       ...(data.customTags ?? []),
-      ...data.items.flatMap(tagsFor),
+      ...[...data.items, ...(data.history ?? [])].flatMap(tagsFor),
     ]),
   )
 }
@@ -168,6 +184,15 @@ export const validDate = (s: unknown) =>
 
 const shortText = (value: unknown, max: number) =>
   typeof value === 'string' && !!value.trim() && value.length <= max
+export const validUsage = (row: Usage) =>
+  !!row &&
+  shortText(row.id, 200) &&
+  shortText(row.item, 150) &&
+  shortText(row.name, 40) &&
+  units.includes(row.unit) &&
+  validDate(row.date) &&
+  [row.used, row.wasted, row.bought].every(Number.isFinite) &&
+  (row.sample === undefined || typeof row.sample === 'boolean')
 const optional = (value: unknown, check: (value: unknown) => boolean) => value === undefined || check(value)
 const isFlag = (value: unknown) => typeof value === 'boolean'
 export const validMinimum = (row: Minimum) =>
@@ -185,10 +210,10 @@ const validList = <T extends { id: string }>(rows: unknown, valid: (row: T) => b
       Array.isArray(list) && list.every(valid) && new Set(list.map((row: T) => row.id)).size === list.length,
   )
 
-/** 예전 버전의 목록과 백업에서 없앤 기능(소비 기록, 집계, 장보기, 재고 점검)의 자료를 뺀다. */
+/** 예전 버전의 목록과 백업에서 없앤 기능(장보기, 재고 점검)의 자료를 뺀다. */
 function withoutRemoved(saved: Inventory): Inventory {
-  const { history, usage, shopping, lastAudit, ...data } = saved as Inventory &
-    Record<'history' | 'usage' | 'shopping' | 'lastAudit', unknown>
+  const { shopping, lastAudit, ...data } = saved as Inventory &
+    Record<'shopping' | 'lastAudit', unknown>
   return data
 }
 export function readBackup(text: string): Inventory {
@@ -235,6 +260,13 @@ export function readBackup(text: string): Inventory {
     ![1, 2, 3, 5, 7, 14].includes(data.warning) ||
     !Array.isArray(data.items) ||
     !data.items.every(validItem) ||
+    !optional(
+      data.history,
+      (rows) =>
+        Array.isArray(rows) &&
+        rows.every((r: RecordItem) => validItem(r) && validDate(r.date) && ['소비 완료', '폐기'].includes(r.event)),
+    ) ||
+    !validList(data.usage, validUsage) ||
     !validList(data.minimums, validMinimum)
   )
     throw new Error('올바른 백업 파일이 아니에요.')

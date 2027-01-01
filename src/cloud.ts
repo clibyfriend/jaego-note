@@ -30,23 +30,28 @@ import {
   increment as changeBy,
   arrayUnion,
   deleteField,
-  getDocsFromServer,
-  limit,
   query,
+  where,
 } from 'firebase/firestore'
 import { familyOf, watchMembership, type Family, type Membership } from './family'
 import {
+  day,
   readBackup,
   tagsFor,
   validMinimum,
+  validUsage,
   type Inventory,
   type Item,
   type Minimum,
+  type RecordItem,
+  type Usage,
 } from './inventory'
 import { SaveError, type SaveMode } from './save'
 import { same } from './undo'
+import { recentMonths } from './usage'
 
 export type Status = '동기화 중' | '연결 대기' | '동기화 완료' | '저장 대기' | '연결 오류'
+type Entry = Item | RecordItem
 export type Session = {
   uid: string
   email: string
@@ -127,6 +132,7 @@ export async function startCloud(show: (account: Account) => void) {
     const email = user.email || 'Google 계정'
     const owner = membership?.owner ?? user.uid
     const entries = collection(db, 'users', owner, 'fridge')
+    const usages = collection(db, 'users', owner, 'usage')
     // 최소 유지 수량. 예전에 장보기 목록과 함께 두던 이름을 그대로 쓴다.
     const needsAt = collection(db, 'users', owner, 'shopping')
     // 되돌린 물품이 원래 순서로 돌아가도록 마지막으로 본 순서를 기억한다.
@@ -139,13 +145,13 @@ export async function startCloud(show: (account: Account) => void) {
         family: familyOf(db, { uid: user.uid, email }),
         logout: () => signOut(auth),
         listen(receive) {
-          // 없앤 기능의 자료는 냉장고 주인이 열 때 지운다.
+          // 없앤 장보기의 자료는 냉장고 주인이 열 때 지운다.
           const clean = cleaner(db)
-          if (!membership) void removeUsage(db, collection(db, 'users', owner, 'usage'))
+          let usage: Usage[] | undefined
           let needs: Needs | undefined
           let latest: [Inventory, Status] | undefined
           const emit = () => {
-            if (latest) receive({ ...latest[0], ...needs }, latest[1])
+            if (latest) receive({ ...latest[0], ...needs, usage }, latest[1])
           }
           // 최소 유지 수량을 읽지 못해도 재고는 계속 쓸 수 있어야 한다.
           const stopNeeds = onSnapshot(
@@ -161,6 +167,20 @@ export async function startCloud(show: (account: Account) => void) {
             (error) => {
               console.warn('최소 유지 수량을 불러오지 못했습니다.', error.code)
               needs = undefined
+              emit()
+            },
+          )
+          const firstDay = recentMonths(day()).at(-1) + '-01'
+          // 집계를 읽지 못해도 물품 목록은 계속 쓸 수 있어야 한다. 화면은 usage가 없으면 안내를 보여 준다.
+          const stopUsage = onSnapshot(
+            query(usages, where('date', '>=', firstDay)),
+            (snapshot) => {
+              usage = decodeUsage(snapshot)
+              emit()
+            },
+            (error) => {
+              console.warn('소비 집계를 불러오지 못했습니다.', error.code)
+              usage = undefined
               emit()
             },
           )
@@ -187,12 +207,11 @@ export async function startCloud(show: (account: Account) => void) {
                 return
               }
               emit()
-              // 소비 기록은 물품과 같은 컬렉션이라 남겨 두면 열 때마다 읽는다.
-              if (!membership) clean(snapshot, (row) => 'event' in row.data())
             },
             () => fail('연결 오류'),
           )
           return () => {
+            stopUsage()
             stopNeeds()
             stopEntries()
           }
@@ -201,7 +220,7 @@ export async function startCloud(show: (account: Account) => void) {
           if (auth.currentUser?.uid !== user.uid) throw new Error('account')
           if (membership?.role === 'read') throw new Error('read only')
           const orderOf = (entry: Entity) => (mode.undo ? orders.get(orderKey(entry)) : undefined)
-          const writes = plan({ entries, needsAt }, before, after, mode, orderOf)
+          const writes = plan({ entries, usages, needsAt }, before, after, mode, orderOf)
           await (mode.checked ? commitChecked(db, writes) : commitBatch(db, writes))
         },
       },
@@ -211,7 +230,7 @@ export async function startCloud(show: (account: Account) => void) {
 
 type Needs = Pick<Inventory, 'minimums'>
 const orderKey = (entry: Entity) =>
-  ('space' in entry ? 'item/' : 'min/') + entry.id
+  ('event' in entry ? 'record/' : 'space' in entry ? 'item/' : 'min/') + entry.id
 function decodeEntry({ order, amountMilli, ...fields }: DocumentData) {
   return { ...fields, amount: amountMilli / 1000 } as Entity
 }
@@ -237,20 +256,34 @@ function decodeNeeds(snapshot: QuerySnapshot, orders: Map<string, number>): Need
 
 function decode(snapshot: QuerySnapshot, orders: Map<string, number>): Inventory {
   const result: Inventory = { title: '우리집 재고', warning: 3, items: [] }
+  const history: RecordItem[] = []
   for (const found of byOrder(snapshot)) {
     const row = found.data()
-    if ('event' in row) continue
     if (!row.id) {
       result.title = row.title
       result.warning = row.warning
       result.customTags = row.customTags ?? []
       continue
     }
-    const item = decodeEntry(row) as Item
+    const item = decodeEntry(row) as Entry
     orders.set(orderKey(item), row.order)
-    result.items.push(item)
+    if ('event' in item) history.push(item)
+    else result.items.push(item)
   }
-  return readBackup(JSON.stringify(result))
+  return readBackup(JSON.stringify({ ...result, history }))
+}
+
+function decodeUsage(snapshot: QuerySnapshot): Usage[] {
+  return snapshot.docs.flatMap((doc) => {
+    const { usedMilli, wastedMilli, boughtMilli, ...fields } = doc.data()
+    const row = {
+      ...fields,
+      ...{ used: usedMilli / 1000, wasted: wastedMilli / 1000, bought: boughtMilli / 1000 },
+    } as Usage
+    if (validUsage(row)) return [row]
+    console.warn('형식이 다른 소비 집계를 건너뜁니다.', doc.id)
+    return []
+  })
 }
 
 const deletesPerBatch = 400
@@ -272,18 +305,6 @@ function cleaner(db: Firestore) {
     if (old.length) removeAll(db, old).catch(warnLeft)
   }
 }
-/** 없앤 소비 집계를 지운다. 비어 있으면 한 번만 읽고 끝난다. */
-async function removeUsage(db: Firestore, usages: CollectionReference) {
-  try {
-    for (;;) {
-      const { docs } = await getDocsFromServer(query(usages, limit(deletesPerBatch)))
-      await removeAll(db, docs)
-      if (docs.length < deletesPerBatch) return
-    }
-  } catch (error) {
-    warnLeft(error)
-  }
-}
 
 /** 저장할 문서 한 개. `expected`는 여러 물품을 바꾸는 작업에서 서버 값이 그대로인지 확인할 내용이다. */
 type Write = { ref: DocumentReference; expected?: Entity | null } & (
@@ -291,8 +312,34 @@ type Write = { ref: DocumentReference; expected?: Entity | null } & (
   | { type: 'update'; fields: DocumentData }
   | { type: 'delete' }
 )
-type Entity = Item | Minimum
-type Collections = Record<'entries' | 'needsAt', CollectionReference>
+type Entity = Entry | Minimum
+type Collections = Record<'entries' | 'usages' | 'needsAt', CollectionReference>
+
+/** 하루 집계는 증감분만 더한다. 여러 기기에서 동시에 줄여도 모두 합쳐진다. */
+function usageWrites(usages: CollectionReference, before: Usage[] = [], after: Usage[] = []): Write[] {
+  const old = new Map(before.map((row) => [row.id, row]))
+  const path = (id: string) => doc(usages, encodeURIComponent(id))
+  const writes: Write[] = []
+  for (const row of after) {
+    const prior = old.get(row.id)
+    old.delete(row.id)
+    if (prior === row) continue
+    const { id, item, name, unit, date } = row
+    const change = (kind: 'used' | 'wasted' | 'bought') =>
+      changeBy(Math.round((row[kind] - (prior?.[kind] ?? 0)) * 1000))
+    writes.push({
+      type: 'set',
+      merge: true,
+      ref: path(id),
+      fields: {
+        ...{ id, item, name, unit, date },
+        ...{ usedMilli: change('used'), wastedMilli: change('wasted'), boughtMilli: change('bought') },
+      },
+    })
+  }
+  for (const id of old.keys()) writes.push({ type: 'delete', ref: path(id) })
+  return writes
+}
 
 const milli = (amount: number) => Math.round(amount * 1000)
 /** 달라진 필드만 고친다. `relative`면 양을 증감분으로 더해 다른 기기의 변경과 합친다. */
@@ -315,11 +362,12 @@ function patchOf(prior: Entity, item: Entity, relative: boolean) {
   return patch
 }
 
+const records = ({ items, history = [] }: Inventory) => byId<Entry>([...items, ...history])
 const byId = <T extends { id: string }>(rows: T[] = []) => new Map<string, T>(rows.map((row) => [row.id, row]))
 
-// 달라진 문서와 필드만 쓴다.
+// 달라진 문서와 필드만 쓴다. 목록과 소비 기록 사이를 옮긴 물품은 문서 하나를 교체한다.
 function plan(
-  { entries, needsAt }: Collections,
+  { entries, usages, needsAt }: Collections,
   before: Inventory,
   after: Inventory,
   { relative = false }: SaveMode,
@@ -331,6 +379,7 @@ function plan(
     old: Map<string, T>,
     next: Map<string, T>,
     path: (id: string) => DocumentReference,
+    moved: (a: T, b: T) => boolean = () => false,
   ) {
     for (const [id, prior] of old)
       if (!next.has(id)) writes.push({ type: 'delete', ref: path(id), expected: prior })
@@ -340,13 +389,13 @@ function plan(
       if ('sample' in item && item.sample) throw new Error('sample')
       if (id.length > 150) throw new Error('invalid id')
       const ref = path(id)
-      if (!prior) {
+      if (!prior || moved(prior, item)) {
         const { amount, ...rest } = item
         const fields = Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined))
         writes.push({
           type: 'set',
           ref,
-          expected: null,
+          expected: prior ?? null,
           fields: { ...fields, amountMilli: milli(amount), order: orderOf(item) ?? order-- },
         })
       } else {
@@ -355,7 +404,12 @@ function plan(
       }
     }
   }
-  compare(byId(before.items), byId(after.items), (id) => doc(entries, 'i-' + encodeURIComponent(id)))
+  compare(
+    records(before),
+    records(after),
+    (id) => doc(entries, 'i-' + encodeURIComponent(id)),
+    (a, b) => 'event' in a !== 'event' in b,
+  )
   compare(byId(before.minimums), byId(after.minimums), (id) => doc(needsAt, 'm-' + encodeURIComponent(id)))
   const added = (after.customTags ?? []).filter((t) => !before.customTags?.includes(t))
   if (before.title !== after.title || before.warning !== after.warning || added.length)
@@ -369,7 +423,7 @@ function plan(
         ...(added.length ? { customTags: arrayUnion(...added) } : {}),
       },
     })
-  return writes
+  return [...writes, ...usageWrites(usages, before.usage, after.usage)]
 }
 
 const connectionLimit = 10000

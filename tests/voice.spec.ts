@@ -89,7 +89,7 @@ test('음성으로 다섯 가지 동작을 확인한 뒤 적용', async ({ page 
   await expect(card('우유')).toContainText('D-9')
 
   await say(page, '딸기 버렸어')
-  await expect(result(page)).toContainText('폐기 · 목록에서 빼기')
+  await expect(result(page)).toContainText('폐기로 기록')
   await click(page, '적용')
   await expect(card('딸기')).toHaveCount(0)
   await say(page, '식빵 다 먹었어')
@@ -97,6 +97,9 @@ test('음성으로 다섯 가지 동작을 확인한 뒤 적용', async ({ page 
   await page.reload()
   await expect(card('우유')).toContainText('2027.01.05')
   await expect(card('식빵')).toHaveCount(0)
+  await click(page, '소비 기록')
+  await expect(page.getByRole('article').first()).toContainText('식빵 소비 완료')
+  await expect(page.getByRole('article').last()).toContainText('딸기 폐기')
   await click(page, 'AI 메뉴 추천')
   await expect(page.getByRole('button', { name: '음성으로 추가·수정' })).toHaveCount(0)
 })

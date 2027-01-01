@@ -147,7 +147,7 @@ function Change({ change, before }: { change: Exclude<VoiceChange, { type: 'prob
   if (change.type === 'finish')
     return (
       <p>
-        남은 양 {quantity(before)} → <strong>{change.event}</strong> · 목록에서 빼기
+        남은 양 {quantity(before)} → <strong>{change.event}</strong>로 기록
       </p>
     )
   const { item } = change

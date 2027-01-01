@@ -128,6 +128,8 @@ test('여러 작업을 순서대로 되돌리기', async ({ page }) => {
   await expect(undo).toBeDisabled()
   const after = await saved(page)
   expect(after.items).toEqual(before.items)
+  expect(after.history).toEqual([])
+  expect(after.usage?.every((row) => !row.used && !row.wasted && !row.bought)).toBe(true)
 })
 
 test('추가와 수정, 소비 완료를 되돌리고 최대 10개까지 기억', async ({ page }) => {
@@ -155,6 +157,23 @@ test('추가와 수정, 소비 완료를 되돌리고 최대 10개까지 기억'
   await click(page, '소비 완료')
   await expect(card(page, '달걀')).toHaveCount(0)
   await undoLast(page)
+  await expect(card(page, '달걀')).toContainText('10 개')
+
+  await click(page, '달걀 더보기')
+  await click(page, '소비 완료')
+  await click(page, '소비 완료')
+  await click(page, '소비 기록')
+  await click(page, '복원')
+  await expect(page.getByRole('article')).toHaveCount(0)
+  await undoLast(page)
+  await expect(page.getByRole('article')).toContainText('달걀')
+  await click(page, '달걀 기록 삭제')
+  await click(page, '기록 삭제')
+  await expect(page.getByRole('article')).toHaveCount(0)
+  await undoLast(page)
+  await expect(page.getByRole('region', { name: '월별 요약' })).toContainText('소비 10개')
+  await undoLast(page)
+  await click(page, '우리집 재고')
   await expect(card(page, '달걀')).toContainText('10 개')
 
   for (let i = 0; i < 12; i++) await click(page, '달걀 즐겨찾기')

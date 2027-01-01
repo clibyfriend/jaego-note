@@ -9,12 +9,15 @@ export function personal(data: Inventory): Inventory {
   return {
     ...data,
     items: data.items.filter((item) => !item.sample),
+    history: data.history?.filter((item) => !item.sample),
+    usage: data.usage?.filter((row) => !row.sample),
   }
 }
 
-/** 예전 목록에는 최소 유지 수량이 없다. */
+/** 예전 목록에는 소비 기록이나 최소 유지 수량이 없다. */
 const complete = (data: Inventory): Inventory => ({
   ...data,
+  history: data.history ?? [],
   minimums: data.minimums ?? [],
 })
 export function useFridge(session?: Session) {
@@ -144,7 +147,7 @@ export function AccountPanel({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(account.error || '')
   const [local] = useState(() => personal(load()))
-  const count = local.items.length
+  const count = local.items.length + (local.history?.length ?? 0)
   const site = import.meta.env.VITE_FIREBASE_PROJECT_ID
   async function request(action: () => Promise<void>) {
     setBusy(true)
@@ -162,14 +165,14 @@ export function AccountPanel({
       {session ? (
         <>
           <strong>{session.email}</strong>
-          <p>물품과 설정을 같은 Google 계정으로 로그인한 기기에서 공유해요.</p>
+          <p>물품과 소비 기록, 설정을 같은 Google 계정으로 로그인한 기기에서 공유해요.</p>
           <div className="sync-state">
             <Cloud size={19} />
             {status}
           </div>
           {empty && count > 0 && (
             <button className="primary" onClick={() => migrate(local)}>
-              이 브라우저의 물품 {count}개 가져오기
+              이 브라우저의 물품과 기록 {count}개 가져오기
             </button>
           )}
           <button className="secondary" onClick={family}>

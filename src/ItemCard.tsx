@@ -1,4 +1,5 @@
 import {
+  Ban,
   CircleCheck,
   Copy,
   EllipsisVertical,
@@ -26,11 +27,12 @@ import {
 } from './inventory'
 import type { Shortage } from './minimum'
 
-export type CardAction = '물품 수정' | '같은 물품 하나 더' | '소비 완료' | '물품 삭제'
+export type CardAction = '물품 수정' | '같은 물품 하나 더' | '소비 완료' | '폐기' | '물품 삭제'
 const menuItems = [
   ['물품 수정', Pencil],
   ['같은 물품 하나 더', Copy],
   ['소비 완료', CircleCheck],
+  ['폐기', Ban],
   ['물품 삭제', Trash2],
 ] as const
 
@@ -56,7 +58,8 @@ export function ItemCard({
   low?: Shortage
   openMenu: (open: boolean) => void
   act: (action: CardAction) => void
-  adjust: (change: number) => void
+  /** `restock`이면 새로 산 것으로 집계한다. */
+  adjust: (change: number, restock?: boolean) => void
   favorite: () => void
   pickTag: (tag: string) => void
 }) {
@@ -190,7 +193,7 @@ export function ItemCard({
                 disabled={amount + pack > maxAmount(unit)}
                 aria-label={name + ' 한 통 더하기'}
                 title={number(pack) + unit + ' 더하기'}
-                onClick={() => adjust(pack)}
+                onClick={() => adjust(pack, true)}
               >
                 +1통
               </button>

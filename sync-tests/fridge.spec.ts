@@ -30,7 +30,7 @@ test('Google 로그인 후 PC와 휴대폰의 변경 사항 공유 및 계정 �
   await signIn(page, email, true)
   await expect(page.getByRole('article')).toHaveCount(0)
   await page.locator('.account-btn').click()
-  await click(page, '이 브라우저의 물품 1개 가져오기')
+  await click(page, '이 브라우저의 물품과 기록 1개 가져오기')
   await synced(page)
   await expect(page.getByRole('article')).toHaveCount(1)
   await phone.goto('http://127.0.0.1:4183/')
@@ -161,7 +161,39 @@ test('로그인하지 않은 사용자 및 다른 계정의 읽기·쓰기 차�
   }
 })
 
-test('계정에 남은 소비 기록, 집계, 장보기만 지우고 물품과 최소 유지 수량은 그대로 둔다', async ({ page }) => {
+test('두 기기에서 줄인 양을 소비 집계로 합치기', async ({ browser, page }) => {
+  const email = 'usage' + Date.now() + '@example.test'
+  const phone = await browser.newPage()
+  await page.goto('/')
+  await signIn(page, email, true)
+  await add(page, '달걀')
+  await phone.goto('http://127.0.0.1:4183/')
+  await signIn(phone, email)
+  await expect(phone.getByRole('article', { name: '달걀' })).toBeVisible()
+  await Promise.all([click(page, '달걀 줄이기'), click(phone, '달걀 줄이기')])
+  for (const p of [page, phone]) {
+    await expect(p.getByRole('article', { name: '달걀' })).toContainText('8 개')
+    await click(p, '소비 기록')
+    const summary = p.getByRole('region', { name: '월별 요약' })
+    await expect(summary).toContainText('소비 2개')
+    await expect(summary).toContainText('구매 10개')
+  }
+  await page.reload()
+  await expect(page.getByRole('region', { name: '월별 요약' })).toContainText('소비 2개')
+  await click(page, '우리집 재고')
+  await click(page, '달걀 더보기')
+  await click(page, '소비 완료')
+  await click(page, '소비 완료')
+  await expect(phone.getByRole('region', { name: '월별 요약' })).toContainText('소비 10개')
+  await click(phone, '달걀 기록 삭제')
+  await phone.getByRole('dialog').getByRole('button', { name: '기록 삭제', exact: true }).click()
+  await click(page, '소비 기록')
+  for (const p of [page, phone])
+    await expect(p.getByRole('region', { name: '월별 요약' })).toContainText('집계된 내용이 없어요')
+  await phone.close()
+})
+
+test('계정에 남은 장보기만 지우고 물품, 소비 기록, 집계와 최소 유지 수량은 그대로 둔다', async ({ page }) => {
   const env = await initializeTestEnvironment({
     projectId: 'demo-fridge-note',
     firestore: { host: '127.0.0.1', port: 8180 },
@@ -193,14 +225,17 @@ test('계정에 남은 소비 기록, 집계, 장보기만 지우고 물품과 �
         })
       await counts.commit()
       await page.reload()
-      await expect.poll(async () => (await getDocs(usage)).size).toBe(0)
       await expect.poll(async () => (await getDocs(shopping)).docs.map((row) => row.id).sort()).toEqual(['audit', 'm-우유'])
-      await expect.poll(async () => (await getDocs(mine)).docs.filter((row) => row.id.startsWith('i-')).length).toBe(1)
+      await expect.poll(async () => (await getDocs(mine)).docs.filter((row) => row.id.startsWith('i-')).length).toBe(451)
+      // 물품을 추가할 때 생긴 구매 집계 한 건이 더 있다.
+      expect((await getDocs(usage)).size).toBe(451)
     })
     await page.reload()
     await synced(page)
     await expect(page.getByRole('article')).toHaveCount(1)
     await expect(page.getByRole('article', { name })).toContainText('10 개')
+    await click(page, '소비 기록')
+    await expect(page.getByRole('article')).toHaveCount(450)
   } finally {
     await env.cleanup()
   }

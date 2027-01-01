@@ -91,7 +91,7 @@ function OwnerPanel({ family }: { family: Session['family'] }) {
   )
   return (
     <>
-      <p>초대한 가족은 우리집 재고의 물품을 함께 봐요. 내 이메일 주소도 가족에게 보여요.</p>
+      <p>초대한 가족은 우리집 재고의 물품과 소비 기록을 함께 봐요. 내 이메일 주소도 가족에게 보여요.</p>
       <fieldset>
         <legend>가족에게 줄 권한</legend>
         <div className="places">

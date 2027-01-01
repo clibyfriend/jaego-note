@@ -1,4 +1,5 @@
 import {
+  day,
   halves,
   maxAmount,
   measured,
@@ -9,8 +10,10 @@ import {
   tagsFor,
   type Inventory,
   type Item,
+  type RecordItem,
   type Unit,
 } from './inventory'
+import { logUsage } from './usage'
 
 export type Amount = Pick<Item, 'amount' | 'unit' | 'packSize' | 'uncounted'>
 const round = (value: number) => +value.toFixed(3)
@@ -41,9 +44,9 @@ export const sameItems = <T extends { name: string }>(items: T[], name: string) 
   const key = nameKey(name)
   return items.filter((item) => nameKey(item.name) === key)
 }
-/** 목록에 있는 같은 이름의 물품. 단위, 보관 장소, 태그를 참고할 때 쓴다. */
+/** 목록이나 소비 기록에서 찾은 같은 이름의 물품. 단위, 보관 장소, 태그를 참고할 때 쓴다. */
 export const lastItem = (data: Inventory, name: string): Item | undefined =>
-  sameItems(data.items, name)[0]
+  sameItems(data.items, name)[0] ?? sameItems(data.history ?? [], name)[0]
 
 type Dates = Pick<Item, 'expiry' | 'purchaseDate' | 'purchaseYear'>
 export const datesOf = ({ expiry, purchaseDate, purchaseYear }: Dates) =>
@@ -68,7 +71,7 @@ export function mergeAmount(item: Item, target: Item) {
   return added !== null && added >= 0.001 && target.amount + added <= maxAmount(target.unit) ? added : null
 }
 
-/** 여러 물품을 한 번에 등록한다. */
+/** 여러 물품을 한 번에 등록하고 등록한 만큼을 구매로 집계한다. */
 export function register(data: Inventory, drafts: Draft[]): Inventory {
   let next = data
   const created: Item[] = []
@@ -82,19 +85,30 @@ export function register(data: Inventory, drafts: Draft[]): Inventory {
         ...datesOf(newDates ? item : target),
         amount: round(target.amount + added),
       } as Item
+      next = logUsage(next, target, { bought: added })
       next = { ...next, items: next.items.map((i) => (i.id === target.id ? merged : i)) }
     } else {
       created.push(item)
-      next = rememberTags(next, item)
+      next = rememberTags(logUsage(next, item, { bought: item.amount }), item)
     }
   }
   return { ...next, items: [...created, ...next.items] }
 }
 
-export const removeItem = (data: Inventory, { id }: Item): Inventory => ({
-  ...data,
-  items: data.items.filter((item) => item.id !== id),
-})
+/** 물품을 소비 완료나 폐기 기록으로 옮기고 남은 양을 모두 집계한다. */
+export function finishItem(data: Inventory, item: Item, event: RecordItem['event'], date = day()): Inventory {
+  const base = logUsage(data, item, { [event === '폐기' ? 'wasted' : 'used']: item.amount }, date)
+  return {
+    ...base,
+    items: data.items.filter((i) => i.id !== item.id),
+    history: [{ ...item, event, date }, ...(data.history ?? []).filter((i) => i.id !== item.id)],
+  }
+}
+/** 잘못 등록한 물품을 기록 없이 지운다. 오늘 등록했다면 구매 집계에서도 뺀다. */
+export function removeItem(data: Inventory, item: Item): Inventory {
+  const base = logUsage(data, item, { bought: -item.amount })
+  return { ...base, items: data.items.filter((i) => i.id !== item.id) }
+}
 
 /** 새로 산 한 통의 양. 용량을 모르는 무게·부피 물품은 남은 양을 그대로 쓴다. */
 export function fullAmount(item: Item) {

@@ -460,10 +460,10 @@ export function Preferences({
     return (
       <div className="confirm">
         <p>
-          ‘{backup.title}’의 물품 {backup.items.length}개를 불러올까요?{' '}
+          ‘{backup.title}’의 물품 {backup.items.length}개와 소비 기록 {backup.history?.length ?? 0}개를 불러올까요?{' '}
           {cloud
             ? 'Google 계정에 연결된 모든 기기의 목록이 교체되며 예시 물품은 제외돼요.'
-            : '지금 저장된 물품은 모두 교체돼요.'}
+            : '지금 저장된 물품과 기록은 백업 내용으로 교체돼요.'}
         </p>
         <div className="actions">
           <button className="secondary" onClick={() => setBackup(undefined)}>
@@ -518,8 +518,8 @@ export function Preferences({
           </button>
           <p className="hint">
             {cloud
-              ? 'Google 계정에 물품을 자동으로 저장해요.'
-              : '지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 목록도 삭제돼요.'}{' '}
+              ? 'Google 계정에 물품과 소비 기록을 자동으로 저장해요.'
+              : '지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 목록과 기록도 삭제돼요.'}{' '}
             <button className="sync-link" type="button" onClick={account}>
               기기 동기화
             </button>
